@@ -1,26 +1,192 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  /* Border radius */
+  --radius: 0.625rem;
+
+  /* Base surfaces */
+  --background: #f4f7fa;
+  --foreground: #142334;
+
+  --card: #ffffff;
+  --card-foreground: #142334;
+
+  --popover: #ffffff;
+  --popover-foreground: #142334;
+
+  /* Primary actions */
+  --primary: #167c69;
+  --primary-foreground: #ffffff;
+
+  --secondary: #e8eef4;
+  --secondary-foreground: #142334;
+
+  /* Supporting surfaces */
+  --muted: #edf2f6;
+  --muted-foreground: #58697c;
+
+  --accent: #e0f3ed;
+  --accent-foreground: #116653;
+
+  /* Form & interaction */
+  --border: #dce3ea;
+  --input: #9cabb9;
+  --ring: #167c69;
+
+  /* Financial status */
+  --destructive: #b42335;
+
+  --success: #dff4e9;
+  --success-foreground: #146c43;
+
+  --warning: #fff1d6;
+  --warning-foreground: #875300;
+
+  --info: #e5efff;
+  --info-foreground: #275b9b;
+
+  /* Chart palette */
+  --chart-1: #259f88;
+  --chart-2: #487da9;
+  --chart-3: #c58b3b;
+  --chart-4: #9270ce;
+  --chart-5: #8299ae;
+
+  /* Sidebar */
+  --sidebar: #142334;
+  --sidebar-foreground: #dce6ef;
+  --sidebar-primary: #40d6ae;
+  --sidebar-primary-foreground: #142334;
+  --sidebar-accent: #294154;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #34495c;
+  --sidebar-ring: #40d6ae;
+}
+
+.dark {
+  /* Base surfaces */
+  --background: #101e2c;
+  --foreground: #eaf0f6;
+
+  --card: #1c2c3d;
+  --card-foreground: #eaf0f6;
+
+  --popover: #1c2c3d;
+  --popover-foreground: #eaf0f6;
+
+  /* Primary actions */
+  --primary: #40d6ae;
+  --primary-foreground: #101e2c;
+
+  --secondary: #293d50;
+  --secondary-foreground: #eaf0f6;
+
+  /* Supporting surfaces */
+  --muted: #243648;
+  --muted-foreground: #a4b5c7;
+
+  --accent: #21483f;
+  --accent-foreground: #7de8c9;
+
+  /* Form & interaction */
+  --border: #34495c;
+  --input: #71879c;
+  --ring: #40d6ae;
+
+  /* Financial status */
+  --destructive: #fb7185;
+
+  --success: #153d30;
+  --success-foreground: #6ee7b7;
+
+  --warning: #49371f;
+  --warning-foreground: #f5ca7a;
+
+  --info: #233d60;
+  --info-foreground: #93c5fd;
+
+  /* Chart palette */
+  --chart-1: #40d6ae;
+  --chart-2: #80b0df;
+  --chart-3: #e5b66c;
+  --chart-4: #b69be9;
+  --chart-5: #a4b8cc;
+
+  /* Sidebar */
+  --sidebar: #0c1723;
+  --sidebar-foreground: #dce6ef;
+  --sidebar-primary: #40d6ae;
+  --sidebar-primary-foreground: #101e2c;
+  --sidebar-accent: #243648;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #293d50;
+  --sidebar-ring: #40d6ae;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
 }
