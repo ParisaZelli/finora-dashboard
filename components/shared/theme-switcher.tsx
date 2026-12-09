@@ -18,20 +18,10 @@ export function ThemeSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label="Change appearance"
-        >
-          <Sun
-            className="size-4 dark:hidden"
-            aria-hidden="true"
-          />
+        <Button variant="outline" size="icon" aria-label="Change appearance">
+          <Sun className="size-4 dark:hidden" aria-hidden="true" />
 
-          <Moon
-            className="hidden size-4 dark:block"
-            aria-hidden="true"
-          />
+          <Moon className="hidden size-4 dark:block" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
 
