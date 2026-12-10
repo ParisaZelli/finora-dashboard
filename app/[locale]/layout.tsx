@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import { DirectionProvider } from "@/components/ui/direction";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { routing } from "@/i18n/routing";
+import { AppProviders } from "@/providers/app-providers";
 
 import "../globals.css";
 
@@ -76,7 +77,7 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
             storageKey="finora-theme"
           >
             <DirectionProvider direction={direction} dir={"rtl"}>
-              {children}
+              <AppProviders>{children}</AppProviders>
             </DirectionProvider>
           </ThemeProvider>
         </NextIntlClientProvider>
