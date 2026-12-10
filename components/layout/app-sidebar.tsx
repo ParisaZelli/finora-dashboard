@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 
@@ -9,6 +10,7 @@ interface AppSidebarProps {
 }
 
 export function AppSidebar({ collapsed }: AppSidebarProps) {
+  const t = useTranslations("Sidebar");
   return (
     <aside
       className={cn(
@@ -22,7 +24,7 @@ export function AppSidebar({ collapsed }: AppSidebarProps) {
       <div className="flex h-16 shrink-0 items-center border-b border-sidebar-border px-3">
         <Link
           href="/dashboard"
-          aria-label="Finora dashboard"
+          aria-label={t("brandLabel")}
           className={cn(
             "flex w-full items-center gap-3 rounded-md",
             "focus-visible:ring-2 focus-visible:ring-sidebar-ring",
@@ -48,9 +50,11 @@ export function AppSidebar({ collapsed }: AppSidebarProps) {
 
       {!collapsed && (
         <footer className="hidden shrink-0 border-t border-sidebar-border px-6 py-4 lg:block">
-          <p className="text-xs text-sidebar-foreground/60">Finora Workspace</p>
+          <p className="text-xs text-sidebar-foreground/60">{t("workspace")}</p>
 
-          <p className="mt-1 text-[10px] text-sidebar-foreground/50">Version 0.1.0</p>
+          <p className="mt-1 text-[10px] text-sidebar-foreground/50">
+            {t("version", { version: "0.1.0" })}
+          </p>
         </footer>
       )}
     </aside>

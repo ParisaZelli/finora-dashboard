@@ -1,0 +1,80 @@
+{
+  "Navigation": {
+    "workspace": "محیط کاری",
+    "preferences": "تنظیمات کاربری",
+    "dashboard": "نمای کلی",
+    "transactions": "تراکنش‌ها",
+    "accounts": "حساب‌ها",
+    "reconciliation": "مغایرت‌ها",
+    "reports": "گزارش‌ها",
+    "settings": "تنظیمات",
+    "profile": "پروفایل"
+  },
+  "Sidebar": {
+    "navigationLabel": "منوی اصلی",
+    "brandLabel": "داشبورد فینورا",
+    "workspace": "محیط کاری فینورا",
+    "version": "نسخه {version}"
+  },
+  "Header": {
+    "expandSidebar": "باز کردن منو",
+    "collapseSidebar": "جمع کردن منو",
+    "compactSidebar": "منوی فشرده",
+    "profile": "پروفایل کاربری",
+    "breadcrumb": "مسیر صفحه",
+    "language": "تغییر زبان"
+  },
+  "Theme": {
+    "changeAppearance": "تغییر ظاهر سامانه",
+    "light": "روشن",
+    "dark": "تیره",
+    "system": "تنظیمات سیستم"
+  },
+  "Common": {
+    "comingSoon": "این ماژول در اسپرینت‌های آینده توسعه داده خواهد شد.",
+    "loading": "در حال بارگذاری...",
+    "error": "خطایی رخ داده است.",
+    "retry": "تلاش مجدد",
+    "noData": "اطلاعاتی برای نمایش وجود ندارد",
+    "cancel": "انصراف",
+    "save": "ذخیره",
+    "search": "جست‌وجو"
+  },
+  "Pages": {
+    "dashboard": {
+      "title": "نمای کلی مالی",
+      "description": "نظارت بر عملکرد مالی و عملیات سازمان.",
+      "module": "داشبورد مالی"
+    },
+    "transactions": {
+      "title": "تراکنش‌ها",
+      "description": "مدیریت و نظارت بر تراکنش‌های مالی.",
+      "module": "مدیریت تراکنش‌ها"
+    },
+    "accounts": {
+      "title": "حساب‌ها",
+      "description": "مدیریت حساب‌های مالی و موجودی آن‌ها.",
+      "module": "مدیریت حساب‌ها"
+    },
+    "reconciliation": {
+      "title": "مغایرت‌ها",
+      "description": "بررسی و رفع مغایرت‌های مالی.",
+      "module": "مغایرت‌گیری تراکنش‌ها"
+    },
+    "reports": {
+      "title": "گزارش‌های مالی",
+      "description": "تحلیل اطلاعات مالی و تهیه گزارش‌ها.",
+      "module": "گزارش‌های مالی"
+    },
+    "settings": {
+      "title": "تنظیمات",
+      "description": "مدیریت تنظیمات و ترجیحات سامانه.",
+      "module": "تنظیمات سامانه"
+    },
+    "profile": {
+      "title": "پروفایل",
+      "description": "مشاهده و مدیریت اطلاعات کاربری.",
+      "module": "پروفایل کاربری"
+    }
+  }
+}

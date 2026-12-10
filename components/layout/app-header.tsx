@@ -1,11 +1,14 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { PanelLeftClose, PanelLeftOpen, UserRound } from "lucide-react";
 
+import { Link } from "@/i18n/navigation";
+
 import { Button } from "@/components/ui/button";
 import { ThemeSwitcher } from "@/components/shared/theme-switcher";
+import { LanguageSwitcher } from "@/components/shared/language-switcher";
 
 import { AppBreadcrumb } from "./app-breadcrumb";
 
@@ -15,6 +18,8 @@ interface AppHeaderProps {
 }
 
 export function AppHeader({ collapsed, onToggleSidebar }: AppHeaderProps) {
+  const t = useTranslations("Header");
+
   const SidebarIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
   return (
@@ -25,9 +30,9 @@ export function AppHeader({ collapsed, onToggleSidebar }: AppHeaderProps) {
           variant="ghost"
           size="icon"
           onClick={onToggleSidebar}
-          aria-label="Compact sidebar"
+          aria-label={t("compactSidebar")}
           aria-pressed={collapsed}
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={collapsed ? t("expandSidebar") : t("collapseSidebar")}
           className="hidden shrink-0 lg:inline-flex"
         >
           <SidebarIcon className="size-5 rtl:rotate-180" aria-hidden="true" />
@@ -39,12 +44,14 @@ export function AppHeader({ collapsed, onToggleSidebar }: AppHeaderProps) {
       </div>
 
       <div className="flex shrink-0 items-center gap-3">
+        <LanguageSwitcher />
+
         <ThemeSwitcher />
 
         <Link
           href="/profile"
-          aria-label="User profile"
-          title="Profile"
+          aria-label={t("profile")}
+          title={t("profile")}
           className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground transition-colors hover:bg-accent/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <UserRound className="size-4" aria-hidden="true" />

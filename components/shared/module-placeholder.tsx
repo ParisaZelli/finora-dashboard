@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Construction } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
@@ -7,6 +8,8 @@ interface ModulePlaceholderProps {
 }
 
 export function ModulePlaceholder({ title }: ModulePlaceholderProps) {
+  const t = useTranslations("Common");
+
   return (
     <Card>
       <CardContent className="flex min-h-80 flex-col items-center justify-center gap-4 p-8 text-center">
@@ -17,9 +20,7 @@ export function ModulePlaceholder({ title }: ModulePlaceholderProps) {
         <div className="space-y-2">
           <h2 className="text-lg font-semibold">{title}</h2>
 
-          <p className="max-w-sm text-sm text-muted-foreground">
-            This module will be implemented in an upcoming development sprint.
-          </p>
+          <p className="max-w-sm text-sm text-muted-foreground">{t("comingSoon")}</p>
         </div>
       </CardContent>
     </Card>

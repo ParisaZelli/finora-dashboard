@@ -1,0 +1,80 @@
+{
+  "Navigation": {
+    "workspace": "Workspace",
+    "preferences": "Preferences",
+    "dashboard": "Overview",
+    "transactions": "Transactions",
+    "accounts": "Accounts",
+    "reconciliation": "Reconciliation",
+    "reports": "Reports",
+    "settings": "Settings",
+    "profile": "Profile"
+  },
+  "Sidebar": {
+    "navigationLabel": "Main navigation",
+    "brandLabel": "Finora dashboard",
+    "workspace": "Finora Workspace",
+    "version": "Version {version}"
+  },
+  "Header": {
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
+    "compactSidebar": "Compact sidebar",
+    "profile": "User profile",
+    "breadcrumb": "Breadcrumb",
+    "language": "Change language"
+  },
+  "Theme": {
+    "changeAppearance": "Change appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "Common": {
+    "comingSoon": "This module will be implemented in an upcoming development sprint.",
+    "loading": "Loading...",
+    "error": "Something went wrong.",
+    "retry": "Try again",
+    "noData": "No data available",
+    "cancel": "Cancel",
+    "save": "Save",
+    "search": "Search"
+  },
+  "Pages": {
+    "dashboard": {
+      "title": "Financial Overview",
+      "description": "Monitor your financial performance and operations.",
+      "module": "Financial Dashboard"
+    },
+    "transactions": {
+      "title": "Transactions",
+      "description": "Manage and monitor financial transactions.",
+      "module": "Transaction Management"
+    },
+    "accounts": {
+      "title": "Accounts",
+      "description": "Manage financial accounts and balances.",
+      "module": "Account Management"
+    },
+    "reconciliation": {
+      "title": "Reconciliation",
+      "description": "Review and resolve financial discrepancies.",
+      "module": "Transaction Reconciliation"
+    },
+    "reports": {
+      "title": "Financial Reports",
+      "description": "Analyze financial data and generate reports.",
+      "module": "Financial Reports"
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Manage application preferences.",
+      "module": "Application Settings"
+    },
+    "profile": {
+      "title": "Profile",
+      "description": "View and manage your personal information.",
+      "module": "User Profile"
+    }
+  }
+}

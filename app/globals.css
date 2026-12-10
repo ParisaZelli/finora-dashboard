@@ -7,7 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-app-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -177,6 +177,14 @@
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #293d50;
   --sidebar-ring: #40d6ae;
+}
+
+html {
+  --font-app-sans: var(--font-geist-sans);
+}
+
+html[lang="fa"] {
+  --font-app-sans: var(--font-vazirmatn);
 }
 
 @layer base {

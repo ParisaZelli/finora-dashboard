@@ -9,48 +9,51 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+export type NavigationKey =
+  "dashboard" | "transactions" | "accounts" | "reconciliation" | "reports" | "settings" | "profile";
+
 export interface NavigationItem {
-  title: string;
+  titleKey: NavigationKey;
   href: string;
-  segment: string;
+  segment: NavigationKey;
   icon: LucideIcon;
 }
 
 export interface NavigationGroup {
-  title: string;
+  titleKey: "workspace" | "preferences";
   items: NavigationItem[];
 }
 
 export const navigationGroups: NavigationGroup[] = [
   {
-    title: "Workspace",
+    titleKey: "workspace",
     items: [
       {
-        title: "Overview",
+        titleKey: "dashboard",
         href: "/dashboard",
         segment: "dashboard",
         icon: LayoutDashboard,
       },
       {
-        title: "Transactions",
+        titleKey: "transactions",
         href: "/transactions",
         segment: "transactions",
         icon: ArrowLeftRight,
       },
       {
-        title: "Accounts",
+        titleKey: "accounts",
         href: "/accounts",
         segment: "accounts",
         icon: Wallet,
       },
       {
-        title: "Reconciliation",
+        titleKey: "reconciliation",
         href: "/reconciliation",
         segment: "reconciliation",
         icon: ClipboardCheck,
       },
       {
-        title: "Reports",
+        titleKey: "reports",
         href: "/reports",
         segment: "reports",
         icon: ChartNoAxesCombined,
@@ -58,16 +61,16 @@ export const navigationGroups: NavigationGroup[] = [
     ],
   },
   {
-    title: "Preferences",
+    titleKey: "preferences",
     items: [
       {
-        title: "Settings",
+        titleKey: "settings",
         href: "/settings",
         segment: "settings",
         icon: Settings,
       },
       {
-        title: "Profile",
+        titleKey: "profile",
         href: "/profile",
         segment: "profile",
         icon: UserRound,
