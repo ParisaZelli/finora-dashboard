@@ -1,10 +1,11 @@
 ﻿import type { Metadata } from "next";
 
-import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { ModulePlaceholder } from "@/components/shared/module-placeholder";
+import { PERMISSIONS } from "@/lib/auth/permissions";
+import { requirePageUser } from "@/lib/auth/guards";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.accounts");
@@ -15,8 +16,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function AccountsPage() {
-  const t = useTranslations("Pages.accounts");
+export default async function AccountsPage() {
+  await requirePageUser(PERMISSIONS.ACCOUNT_VIEW);
+
+  const t = await getTranslations("Pages.accounts");
 
   return (
     <div className="space-y-6">

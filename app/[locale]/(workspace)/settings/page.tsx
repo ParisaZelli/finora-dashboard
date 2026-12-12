@@ -5,6 +5,8 @@ import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { ModulePlaceholder } from "@/components/shared/module-placeholder";
+import { PERMISSIONS } from "@/lib/auth/permissions";
+import { requirePageUser } from "@/lib/auth/guards";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.settings");
@@ -15,8 +17,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function SettingsPage() {
-  const t = useTranslations("Pages.settings");
+export default async function SettingsPage() {
+  await requirePageUser(PERMISSIONS.SETTINGS_VIEW);
+
+  const t = await getTranslations("Pages.settings");
 
   return (
     <div className="space-y-6">

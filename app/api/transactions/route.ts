@@ -4,12 +4,22 @@ import { transactionQuerySchema } from "@/features/transactions/schemas/transact
 
 import { getTransactionList } from "@/server/repositories/transaction.repository";
 
+import { apiPermissionError } from "@/lib/auth/guards";
+
+import { PERMISSIONS } from "@/lib/auth/permissions";
+
 const responseHeaders = {
-  "Cache-Control": "no-store",
+  "Cache-Control": "private, no-store",
 };
 
 export async function GET(request: Request) {
   await connection();
+
+  const accessError = await apiPermissionError(PERMISSIONS.TRANSACTION_VIEW);
+
+  if (accessError) {
+    return accessError;
+  }
 
   const { searchParams } = new URL(request.url);
 

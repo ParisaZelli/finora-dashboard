@@ -6,21 +6,33 @@ import { useSelectedLayoutSegments } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { navigationGroups } from "@/config/navigation";
 import { cn } from "@/lib/utils";
+import type { Role } from "@/features/auth/types/auth.types";
+
+import { hasPermission } from "@/lib/auth/permissions";
 
 interface SidebarNavProps {
   collapsed: boolean;
+  role: Role;
 }
 
-export function SidebarNav({ collapsed }: SidebarNavProps) {
+export function SidebarNav({ collapsed, role }: SidebarNavProps) {
   const t = useTranslations("Navigation");
   const tSidebar = useTranslations("Sidebar");
 
   const segments = useSelectedLayoutSegments();
   const activeSegment = segments[0];
 
+  const visibleGroups = navigationGroups
+    .map((group) => ({
+      ...group,
+
+      items: group.items.filter((item) => hasPermission(role, item.permission)),
+    }))
+    .filter((group) => group.items.length > 0);
+
   return (
     <nav aria-label={tSidebar("navigationLabel")} className="space-y-6 px-3 py-5">
-      {navigationGroups.map((group) => (
+      {visibleGroups.map((group) => (
         <div key={group.titleKey} className="space-y-2">
           <p
             className={cn(

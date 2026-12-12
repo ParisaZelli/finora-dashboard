@@ -76,5 +76,32 @@
       "description": "View and manage your personal information.",
       "module": "User Profile"
     }
+  },
+
+  "Auth": {
+    "welcome": "Welcome to Finora",
+    "description": "Financial intelligence. Simplified.",
+    "demoNotice": "Explore Finora using a public demo account. All financial data is synthetic.",
+    "selectAccount": "Select a demo account",
+    "continue": "Continue as {role}",
+    "signingIn": "Signing in...",
+    "loginFailed": "Unable to sign in. Please try again.",
+    "logout": "Sign out",
+    "signingOut": "Signing out...",
+    "logoutFailed": "Unable to sign out. Please try again.",
+    "checkingSession": "Checking session...",
+    "forbiddenTitle": "Access denied",
+    "forbiddenDescription": "You do not have permission to access this resource.",
+    "backToDashboard": "Back to dashboard",
+    "roles": {
+      "admin": "Administrator",
+      "operator": "Operator",
+      "viewer": "Viewer"
+    },
+    "roleDescriptions": {
+      "admin": "Full access to demonstration features.",
+      "operator": "Manage transactions and review discrepancies.",
+      "viewer": "Read-only access to financial information."
+    }
   }
 }

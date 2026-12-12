@@ -1,9 +1,13 @@
 ﻿import type { Metadata } from "next";
 
-import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { requirePageUser } from "@/lib/auth/guards";
+
+import { PERMISSIONS } from "@/lib/auth/permissions";
+
 import { PageHeader } from "@/components/shared/page-header";
+
 import { ModulePlaceholder } from "@/components/shared/module-placeholder";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,8 +19,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function ReconciliationPage() {
-  const t = useTranslations("Pages.reconciliation");
+export default async function ReconciliationPage() {
+  await requirePageUser(PERMISSIONS.RECONCILIATION_VIEW);
+
+  const t = await getTranslations("Pages.reconciliation");
 
   return (
     <div className="space-y-6">

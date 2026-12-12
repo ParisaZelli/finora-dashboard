@@ -5,11 +5,14 @@ import { cn } from "@/lib/utils";
 
 import { SidebarNav } from "./sidebar-nav";
 
+import type { Role } from "@/features/auth/types/auth.types";
+
 interface AppSidebarProps {
   collapsed: boolean;
+  role: Role;
 }
 
-export function AppSidebar({ collapsed }: AppSidebarProps) {
+export function AppSidebar({ collapsed, role }: AppSidebarProps) {
   const t = useTranslations("Sidebar");
   return (
     <aside
@@ -45,7 +48,7 @@ export function AppSidebar({ collapsed }: AppSidebarProps) {
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <SidebarNav collapsed={collapsed} />
+        <SidebarNav collapsed={collapsed} role={role} />
       </div>
 
       {!collapsed && (

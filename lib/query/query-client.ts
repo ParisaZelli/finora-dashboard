@@ -1,9 +1,39 @@
-import { QueryClient } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 
 import { ApiError } from "@/lib/http/api-error";
 
+function handleAuthenticationError(error: unknown) {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  if (!(error instanceof ApiError) || error.status !== 401) {
+    return;
+  }
+
+  const segment = window.location.pathname.split("/")[1];
+
+  const locale = segment === "fa" ? "fa" : "en";
+
+  const loginPath = `/${locale}/login`;
+
+  if (window.location.pathname === loginPath) {
+    return;
+  }
+
+  window.location.replace(loginPath);
+}
+
 export function makeQueryClient() {
   return new QueryClient({
+    queryCache: new QueryCache({
+      onError: handleAuthenticationError,
+    }),
+
+    mutationCache: new MutationCache({
+      onError: handleAuthenticationError,
+    }),
+
     defaultOptions: {
       queries: {
         staleTime: 60 * 1000,

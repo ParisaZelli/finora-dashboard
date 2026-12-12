@@ -9,6 +9,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { PERMISSIONS, type Permission } from "@/lib/auth/permissions";
+
 export type NavigationKey =
   "dashboard" | "transactions" | "accounts" | "reconciliation" | "reports" | "settings" | "profile";
 
@@ -17,6 +19,7 @@ export interface NavigationItem {
   href: string;
   segment: NavigationKey;
   icon: LucideIcon;
+  permission: Permission;
 }
 
 export interface NavigationGroup {
@@ -33,30 +36,35 @@ export const navigationGroups: NavigationGroup[] = [
         href: "/dashboard",
         segment: "dashboard",
         icon: LayoutDashboard,
+        permission: PERMISSIONS.DASHBOARD_VIEW,
       },
       {
         titleKey: "transactions",
         href: "/transactions",
         segment: "transactions",
         icon: ArrowLeftRight,
+        permission: PERMISSIONS.TRANSACTION_VIEW,
       },
       {
         titleKey: "accounts",
         href: "/accounts",
         segment: "accounts",
         icon: Wallet,
+        permission: PERMISSIONS.ACCOUNT_VIEW,
       },
       {
         titleKey: "reconciliation",
         href: "/reconciliation",
         segment: "reconciliation",
         icon: ClipboardCheck,
+        permission: PERMISSIONS.RECONCILIATION_VIEW,
       },
       {
         titleKey: "reports",
         href: "/reports",
         segment: "reports",
         icon: ChartNoAxesCombined,
+        permission: PERMISSIONS.REPORT_VIEW,
       },
     ],
   },
@@ -68,12 +76,14 @@ export const navigationGroups: NavigationGroup[] = [
         href: "/settings",
         segment: "settings",
         icon: Settings,
+        permission: PERMISSIONS.SETTINGS_VIEW,
       },
       {
         titleKey: "profile",
         href: "/profile",
         segment: "profile",
         icon: UserRound,
+        permission: PERMISSIONS.PROFILE_VIEW,
       },
     ],
   },

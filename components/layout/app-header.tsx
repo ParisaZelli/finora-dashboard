@@ -12,13 +12,19 @@ import { LanguageSwitcher } from "@/components/shared/language-switcher";
 
 import { AppBreadcrumb } from "./app-breadcrumb";
 
+import type { AuthUser } from "@/features/auth/types/auth.types";
+
+import { LogoutButton } from "@/features/auth/components/logout-button";
+
 interface AppHeaderProps {
   collapsed: boolean;
   onToggleSidebar: () => void;
+  user: Pick<AuthUser, "name" | "role">;
 }
 
-export function AppHeader({ collapsed, onToggleSidebar }: AppHeaderProps) {
+export function AppHeader({ collapsed, onToggleSidebar, user }: AppHeaderProps) {
   const t = useTranslations("Header");
+  const tAuth = useTranslations("Auth");
 
   const SidebarIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
@@ -48,14 +54,25 @@ export function AppHeader({ collapsed, onToggleSidebar }: AppHeaderProps) {
 
         <ThemeSwitcher />
 
+        <div className="hidden h-8 w-px bg-border md:block" />
+
         <Link
           href="/profile"
           aria-label={t("profile")}
-          title={t("profile")}
-          className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground transition-colors hover:bg-accent/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="flex items-center gap-3 rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <UserRound className="size-4" aria-hidden="true" />
+          <div className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+            <UserRound className="size-4" aria-hidden="true" />
+          </div>
+
+          <div className="hidden text-start md:block">
+            <p className="text-sm font-medium">{user.name}</p>
+
+            <p className="text-xs text-muted-foreground">{tAuth(`roles.${user.role}`)}</p>
+          </div>
         </Link>
+
+        <LogoutButton />
       </div>
     </header>
   );
