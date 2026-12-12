@@ -13,7 +13,9 @@ export async function fetchJson<T>(
 
   headers.set("Accept", "application/json");
 
-  const response = await fetch(path, {
+  const url = new URL(path, window.location.origin);
+
+  const response = await fetch(url, {
     ...init,
     headers,
     credentials: "same-origin",

@@ -7,3 +7,9 @@ coverage/
 
 package-lock.json
 next-env.d.ts
+
+coverage/
+playwright-report/
+test-results/
+playwright/.cache/
+playwright/.auth/

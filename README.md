@@ -34,3 +34,38 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Testing
+
+Finora uses a layered testing strategy covering business logic, UI components, API integration, and complete user workflows.
+
+| Tool                  | Purpose                      |
+| --------------------- | ---------------------------- |
+| Vitest                | Unit and integration testing |
+| React Testing Library | Accessible component testing |
+| MSW                   | HTTP request mocking         |
+| Playwright            | End-to-end browser testing   |
+| V8                    | Code coverage reporting      |
+
+### Available commands
+
+| Command                   | Description                                       |
+| ------------------------- | ------------------------------------------------- |
+| `npm test`                | Run unit, component, and integration tests        |
+| `npm run test:watch`      | Run tests in watch mode                           |
+| `npm run test:coverage`   | Generate code coverage reports                    |
+| `npm run build`           | Create a production build                         |
+| `npm run test:e2e`        | Run end-to-end tests against the production build |
+| `npm run test:e2e:ui`     | Open Playwright's interactive test runner         |
+| `npm run test:e2e:report` | Open the Playwright HTML report                   |
+| `npm run check`           | Run code validation and Vitest                    |
+
+### Continuous Integration
+
+GitHub Actions validates code formatting, linting, TypeScript, automated tests, production builds, and Docker image builds.
+
+### Security testing
+
+The test suite includes authentication, role-based authorization, protected routes, and HTTP 401/403 response verification.
+
+All financial records and authentication identities used in tests are synthetic.
