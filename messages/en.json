@@ -103,5 +103,32 @@
       "operator": "Manage transactions and review discrepancies.",
       "viewer": "Read-only access to financial information."
     }
+  },
+
+  "Dashboard": {
+    "range": {
+      "label": "Reporting period",
+      "7d": "Last 7 days",
+      "30d": "Last 30 days"
+    },
+    "summary": {
+      "balance": "Total Balance",
+      "income": "Total Income",
+      "expenses": "Total Expenses",
+      "netCashFlow": "Net Cash Flow",
+      "pendingTransactions": "Pending Transactions"
+    },
+    "reportingPeriod": "Reporting period",
+    "asOf": "As of",
+    "minorUnits": "Amounts shown in USD minor units (cents)",
+    "refresh": "Refresh dashboard",
+    "refreshing": "Updating dashboard...",
+    "loadError": "Unable to load financial information.",
+    "refreshError": "Unable to refresh the latest financial information.",
+    "retry": "Try again",
+    "cashFlowPoints": "Cash flow data points",
+    "expenseCategories": "Expense categories",
+    "recentTransactions": "Recent transactions",
+    "serverError": "Something went wrong while loading the dashboard."
   }
 }
