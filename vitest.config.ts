@@ -37,6 +37,8 @@ export default defineConfig({
         "features/transactions/schemas/**/*.ts",
         "components/shared/page-header.tsx",
         "components/shared/can.tsx",
+        "features/dashboard/utils/**/*.ts",
+        "features/dashboard/schemas/**/*.ts",
       ],
     },
   },
