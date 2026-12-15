@@ -5,50 +5,57 @@ import { Card, CardContent } from "@/components/ui/card";
 export function DashboardSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true">
+      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-2">
           <Skeleton className="h-8 w-64 max-w-full" />
+
           <Skeleton className="h-4 w-80 max-w-full" />
         </div>
 
-        <Skeleton className="h-10 w-52" />
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-10 w-48" />
+          <Skeleton className="size-9" />
+        </div>
       </div>
 
+      {/* Reporting period */}
+      <Skeleton className="h-5 w-72 max-w-full" />
+
+      {/* KPI cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
-          <Card key={index}>
-            <CardContent className="space-y-4">
-              <Skeleton className="h-4 w-28" />
-              <Skeleton className="h-9 w-36 max-w-full" />
-              <Skeleton className="h-3 w-24" />
+          <Card key={index} className="gap-0 py-5">
+            <CardContent className="space-y-4 px-5">
+              <div className="flex items-center justify-between gap-3">
+                <Skeleton className="h-4 w-28 max-w-full" />
+
+                <Skeleton className="size-10 shrink-0 rounded-xl" />
+              </div>
+
+              <div className="space-y-2">
+                <Skeleton className="h-8 w-36 max-w-full" />
+
+                <Skeleton className="h-4 w-32 max-w-full" />
+              </div>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-3">
-        <Card className="xl:col-span-2">
-          <CardContent className="space-y-4">
-            <Skeleton className="h-6 w-36" />
-            <Skeleton className="h-64 w-full" />
-          </CardContent>
-        </Card>
+      {/* Net cash flow */}
+      <Card className="py-4">
+        <CardContent className="flex flex-wrap items-center justify-between gap-4 px-5">
+          <div className="flex items-center gap-4">
+            <Skeleton className="size-12 rounded-xl" />
 
-        <Card>
-          <CardContent className="space-y-4">
-            <Skeleton className="h-6 w-40" />
-            <Skeleton className="mx-auto size-48 rounded-full" />
-          </CardContent>
-        </Card>
-      </div>
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-3 w-44" />
+            </div>
+          </div>
 
-      <Card>
-        <CardContent className="space-y-4">
-          <Skeleton className="h-6 w-48" />
-
-          {Array.from({ length: 5 }, (_, index) => (
-            <Skeleton key={index} className="h-10 w-full" />
-          ))}
+          <Skeleton className="h-8 w-28" />
         </CardContent>
       </Card>
     </div>

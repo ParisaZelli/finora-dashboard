@@ -26,9 +26,15 @@ test.describe("Financial Dashboard", () => {
   });
 
   test("displays the default 30-day dashboard", async ({ page }) => {
-    await expect(page.getByTestId("dashboard-cash-flow-count")).toHaveText("30");
+    await expect(page.getByTestId("dashboard-balance")).toHaveText("$100,673.75");
+
+    await expect(page.getByTestId("dashboard-income")).toHaveText("$715.00");
+
+    await expect(page.getByTestId("dashboard-expenses")).toHaveText("$935.00");
 
     await expect(page.getByTestId("dashboard-pending-count")).toHaveText("8");
+
+    await expect(page.getByTestId("dashboard-net-cash-flow")).toHaveText("-$220.00");
   });
 
   test("updates dashboard data when the range changes", async ({ page }) => {
@@ -41,9 +47,16 @@ test.describe("Financial Dashboard", () => {
 
     await expect(page).toHaveURL(/\/en\/dashboard\?range=7d$/);
 
-    await expect(page.getByTestId("dashboard-cash-flow-count")).toHaveText("7");
+    await expect(page.getByTestId("dashboard-income")).toHaveText("$13.75");
+
+    await expect(page.getByTestId("dashboard-expenses")).toHaveText("$68.75");
 
     await expect(page.getByTestId("dashboard-pending-count")).toHaveText("2");
+
+    await expect(page.getByTestId("dashboard-net-cash-flow")).toHaveText("-$55.00");
+
+    // The balance must remain unchanged.
+    await expect(page.getByTestId("dashboard-balance")).toHaveText("$100,673.75");
   });
 
   test("preserves the selected range after refresh", async ({ page }) => {
@@ -58,7 +71,7 @@ test.describe("Financial Dashboard", () => {
       }),
     ).toHaveAttribute("aria-pressed", "true");
 
-    await expect(page.getByTestId("dashboard-cash-flow-count")).toHaveText("7");
+    await expect(page.getByTestId("dashboard-income")).toHaveText("$13.75");
   });
 
   test("requests fresh API data when refresh is clicked", async ({ page }) => {
@@ -86,6 +99,6 @@ test.describe("Financial Dashboard", () => {
   test("falls back to the default range for invalid parameters", async ({ page }) => {
     await page.goto("/en/dashboard?range=invalid");
 
-    await expect(page.getByTestId("dashboard-cash-flow-count")).toHaveText("30");
+    await expect(page.getByTestId("dashboard-income")).toHaveText("$715.00");
   });
 });

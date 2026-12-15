@@ -1,14 +1,18 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
-import { RefreshCw } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+
+import { CalendarDays, RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 import { PageHeader } from "@/components/shared/page-header";
 
+import { formatReportingDate } from "@/lib/formatters/date";
 import { cn } from "@/lib/utils";
 
 import { useDashboard } from "../hooks/use-dashboard";
@@ -16,65 +20,25 @@ import { useDashboard } from "../hooks/use-dashboard";
 import type { DashboardQuery } from "../types/dashboard.types";
 
 import { DashboardRangeFilter } from "./dashboard-range-filter";
-
 import { DashboardSkeleton } from "./dashboard-skeleton";
+import { DashboardKpiGrid } from "./dashboard-kpi-grid";
+import { NetCashFlowCard } from "./net-cash-flow-card";
 
 interface DashboardContentProps {
   query: DashboardQuery;
 }
 
 export function DashboardContent({ query }: DashboardContentProps) {
+  const locale = useLocale();
+
   const t = useTranslations("Dashboard");
   const tPage = useTranslations("Pages.dashboard");
-
-  const format = useFormatter();
 
   const { data, isPending, isFetching, isError, refetch } = useDashboard(query);
 
   if (isPending) {
     return <DashboardSkeleton />;
   }
-
-  if (!data) {
-    return (
-      <Card>
-        <CardContent className="space-y-4 py-8 text-center">
-          <p role="alert" className="text-destructive">
-            {t("loadError")}
-          </p>
-
-          <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>
-            {t("retry")}
-          </Button>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  const { summary, period } = data;
-
-  const summaryItems = [
-    {
-      key: "balance",
-      label: t("summary.balance"),
-      value: summary.totalBalanceMinor,
-    },
-    {
-      key: "income",
-      label: t("summary.income"),
-      value: summary.totalIncomeMinor,
-    },
-    {
-      key: "expenses",
-      label: t("summary.expenses"),
-      value: summary.totalExpensesMinor,
-    },
-    {
-      key: "netCashFlow",
-      label: t("summary.netCashFlow"),
-      value: summary.netCashFlowMinor,
-    },
-  ];
 
   return (
     <div className="space-y-6">
@@ -103,112 +67,65 @@ export function DashboardContent({ query }: DashboardContentProps) {
         }
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
-        <p>
-          {t("reportingPeriod")}:{" "}
-          <bdi dir="ltr">
-            {period.from} – {period.to}
-          </bdi>
-        </p>
+      {!data ? (
+        <Card>
+          <CardContent className="space-y-4 py-8 text-center">
+            <p role="alert" className="text-sm text-destructive">
+              {t("loadError")}
+            </p>
 
-        {isFetching && <p role="status">{t("refreshing")}</p>}
-      </div>
+            <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>
+              {t("retry")}
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2">
+              <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
 
-      {isError && (
-        <div
-          role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4"
-        >
-          <p className="text-sm text-destructive">{t("refreshError")}</p>
+              <span>{t("reportingPeriod")}:</span>
 
-          <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>
-            {t("retry")}
-          </Button>
-        </div>
+              <span
+                data-testid="dashboard-reporting-period"
+                className="font-medium text-foreground"
+              >
+                <bdi>{formatReportingDate(data.period.from, locale)}</bdi>
+
+                {" – "}
+
+                <bdi>{formatReportingDate(data.period.to, locale)}</bdi>
+              </span>
+            </div>
+
+            {isFetching && (
+              <p role="status" className="text-xs">
+                {t("refreshing")}
+              </p>
+            )}
+          </div>
+
+          {isError && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4"
+            >
+              <p className="text-sm text-destructive">{t("refreshError")}</p>
+
+              <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>
+                {t("retry")}
+              </Button>
+            </div>
+          )}
+
+          <TooltipProvider>
+            <DashboardKpiGrid data={data} />
+
+            <NetCashFlowCard amountMinor={data.summary.netCashFlowMinor} />
+          </TooltipProvider>
+        </>
       )}
-
-      {/* Temporary data verification */}
-      <p className="text-xs text-muted-foreground">{t("minorUnits")}</p>
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {summaryItems.map((item) => (
-          <Card key={item.key}>
-            <CardHeader>
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {item.label}
-              </CardTitle>
-            </CardHeader>
-
-            <CardContent>
-              <bdi dir="ltr" className="text-2xl font-semibold tabular-nums">
-                {item.value}
-              </bdi>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm text-muted-foreground">
-              {t("summary.pendingTransactions")}
-            </CardTitle>
-          </CardHeader>
-
-          <CardContent>
-            <p
-              data-testid="dashboard-pending-count"
-              className="text-2xl font-semibold tabular-nums"
-            >
-              {format.number(summary.pendingTransactions)}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm text-muted-foreground">{t("cashFlowPoints")}</CardTitle>
-          </CardHeader>
-
-          <CardContent>
-            <p
-              data-testid="dashboard-cash-flow-count"
-              className="text-2xl font-semibold tabular-nums"
-            >
-              {format.number(data.cashFlow.length)}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm text-muted-foreground">
-              {t("expenseCategories")}
-            </CardTitle>
-          </CardHeader>
-
-          <CardContent>
-            <p className="text-2xl font-semibold tabular-nums">
-              {format.number(data.expenseBreakdown.length)}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm text-muted-foreground">
-              {t("recentTransactions")}
-            </CardTitle>
-          </CardHeader>
-
-          <CardContent>
-            <p className="text-2xl font-semibold tabular-nums">
-              {format.number(data.recentTransactions.length)}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
     </div>
   );
 }

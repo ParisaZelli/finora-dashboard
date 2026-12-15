@@ -39,6 +39,8 @@ export default defineConfig({
         "components/shared/can.tsx",
         "features/dashboard/utils/**/*.ts",
         "features/dashboard/schemas/**/*.ts",
+        "lib/formatters/**/*.ts",
+        "features/dashboard/components/kpi-card.tsx",
       ],
     },
   },

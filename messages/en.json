@@ -118,6 +118,21 @@
       "netCashFlow": "Net Cash Flow",
       "pendingTransactions": "Pending Transactions"
     },
+    "kpi": {
+      "aboutMetric": "About {metric}",
+      "balanceDescription": "As of {date}",
+      "balanceTooltip": "Opening balance plus all completed income, minus completed expenses up to the reporting date.",
+      "incomeDescription": "Completed income in period",
+      "incomeTooltip": "Total amount of completed income transactions within the selected reporting period.",
+      "expensesDescription": "Completed expenses in period",
+      "expensesTooltip": "Total amount of completed expense transactions within the selected reporting period.",
+      "pendingDescription": "Awaiting settlement",
+      "pendingTooltip": "Number of pending transactions within the selected reporting period.",
+      "netTooltip": "Completed income minus completed expenses within the selected reporting period.",
+      "positiveCashFlow": "Income exceeds expenses",
+      "negativeCashFlow": "Expenses exceed income",
+      "neutralCashFlow": "Income and expenses are equal"
+    },
     "reportingPeriod": "Reporting period",
     "asOf": "As of",
     "minorUnits": "Amounts shown in USD minor units (cents)",
