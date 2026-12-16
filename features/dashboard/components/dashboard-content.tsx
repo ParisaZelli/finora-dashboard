@@ -24,6 +24,8 @@ import { DashboardSkeleton } from "./dashboard-skeleton";
 import { DashboardKpiGrid } from "./dashboard-kpi-grid";
 import { NetCashFlowCard } from "./net-cash-flow-card";
 
+import { DashboardCharts } from "./dashboard-charts";
+
 interface DashboardContentProps {
   query: DashboardQuery;
 }
@@ -124,6 +126,8 @@ export function DashboardContent({ query }: DashboardContentProps) {
 
             <NetCashFlowCard amountMinor={data.summary.netCashFlowMinor} />
           </TooltipProvider>
+
+          <DashboardCharts data={data} />
         </>
       )}
     </div>

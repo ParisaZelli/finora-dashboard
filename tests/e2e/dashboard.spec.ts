@@ -101,4 +101,54 @@ test.describe("Financial Dashboard", () => {
 
     await expect(page.getByTestId("dashboard-income")).toHaveText("$715.00");
   });
+
+  test("renders financial charts", async ({ page }) => {
+    const cashFlowChart = page.getByTestId("dashboard-cash-flow-chart");
+
+    const expenseChart = page.getByTestId("dashboard-expense-chart");
+
+    await expect(cashFlowChart).toBeVisible();
+
+    await expect(expenseChart).toBeVisible();
+
+    await expect(cashFlowChart.locator("svg.recharts-surface").first()).toBeVisible();
+
+    await expect(expenseChart.locator("svg.recharts-surface").first()).toBeVisible();
+  });
+
+  test("updates expense breakdown when the range changes", async ({ page }) => {
+    const expenseTotal = page.getByTestId("dashboard-expense-chart-total");
+
+    await expect(expenseTotal).toHaveText("$935.00");
+
+    await page
+      .getByRole("button", {
+        name: "Last 7 days",
+        exact: true,
+      })
+      .click();
+
+    await expect(page).toHaveURL(/\/en\/dashboard\?range=7d$/);
+
+    await expect(expenseTotal).toHaveText("$68.75");
+
+    await expect(page.getByTestId("dashboard-expenses")).toHaveText("$68.75");
+  });
+
+  test("provides accessible cash flow data", async ({ page }) => {
+    const chart = page.getByTestId("dashboard-cash-flow-chart");
+
+    await chart
+      .getByText("View chart data", {
+        exact: true,
+      })
+      .click();
+
+    const table = chart.getByRole("table");
+
+    await expect(table).toBeVisible();
+
+    // 30 dates plus the header row.
+    await expect(table.getByRole("row")).toHaveCount(31);
+  });
 });

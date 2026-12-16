@@ -58,6 +58,43 @@ export function DashboardSkeleton() {
           <Skeleton className="h-8 w-28" />
         </CardContent>
       </Card>
+
+      {/* Financial charts */}
+      <div className="grid gap-4 xl:grid-cols-3">
+        <Card className="min-w-0 xl:col-span-2">
+          <CardContent className="space-y-5">
+            <Skeleton className="h-5 w-32" />
+
+            <Skeleton className="h-4 w-56 max-w-full" />
+
+            <div className="flex h-72 items-end justify-around gap-3">
+              {Array.from({ length: 10 }, (_, index) => (
+                <Skeleton
+                  key={index}
+                  className="w-full max-w-8"
+                  style={{
+                    height: `${30 + ((index * 17) % 65)}%`,
+                  }}
+                />
+              ))}
+            </div>
+
+            <Skeleton className="mx-auto h-4 w-36" />
+          </CardContent>
+        </Card>
+
+        <Card className="min-w-0">
+          <CardContent className="space-y-5">
+            <Skeleton className="h-5 w-40" />
+
+            <Skeleton className="mx-auto size-48 max-w-full rounded-full" />
+
+            {Array.from({ length: 4 }, (_, index) => (
+              <Skeleton key={index} className="h-9 w-full" />
+            ))}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

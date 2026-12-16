@@ -133,6 +133,27 @@
       "negativeCashFlow": "Expenses exceed income",
       "neutralCashFlow": "Income and expenses are equal"
     },
+    "charts": {
+      "cashFlow": "Cash Flow",
+      "cashFlowDescription": "Completed income and expenses over time",
+      "expenseBreakdown": "Expense Breakdown",
+      "expenseDescription": "Distribution of completed expenses by category",
+      "income": "Income",
+      "expenses": "Expenses",
+      "totalExpenses": "Total Expenses",
+      "date": "Date",
+      "noCashFlow": "No completed cash flow in this period.",
+      "noExpenses": "No completed expenses in this period.",
+      "outOfRange": "These amounts exceed the chart's supported numeric range.",
+      "viewData": "View chart data",
+      "categories": {
+        "operations": "Operations",
+        "payroll": "Payroll",
+        "services": "Services",
+        "other": "Other",
+        "unknown": "Uncategorized"
+      }
+    },
     "reportingPeriod": "Reporting period",
     "asOf": "As of",
     "minorUnits": "Amounts shown in USD minor units (cents)",

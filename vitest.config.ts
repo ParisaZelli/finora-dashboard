@@ -41,6 +41,7 @@ export default defineConfig({
         "features/dashboard/schemas/**/*.ts",
         "lib/formatters/**/*.ts",
         "features/dashboard/components/kpi-card.tsx",
+        "features/dashboard/constants/chart.constants.ts",
       ],
     },
   },
