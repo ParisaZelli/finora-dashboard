@@ -151,4 +151,60 @@ test.describe("Financial Dashboard", () => {
     // 30 dates plus the header row.
     await expect(table.getByRole("row")).toHaveCount(31);
   });
+
+  test("displays the five most recent transactions", async ({ page }) => {
+    const recentTransactions = page.getByTestId("dashboard-recent-transactions");
+
+    await expect(recentTransactions).toBeVisible();
+
+    const table = recentTransactions.getByRole("table");
+
+    const rows = table.getByRole("row");
+
+    // Header row + five transaction rows.
+    await expect(rows).toHaveCount(6);
+
+    await expect(rows.nth(1)).toContainText("REF-10001");
+
+    await expect(rows.nth(1)).toContainText("+$13.75");
+
+    await expect(rows.nth(1)).toContainText("Completed");
+
+    await expect(rows.nth(5)).toContainText("REF-10005");
+
+    await expect(rows.nth(5)).toContainText("-$68.75");
+  });
+
+  test("preserves valid recent transactions when the range changes", async ({ page }) => {
+    await page
+      .getByRole("button", {
+        name: "Last 7 days",
+        exact: true,
+      })
+      .click();
+
+    await expect(page).toHaveURL(/\/en\/dashboard\?range=7d$/);
+
+    await expect(page.getByTestId("dashboard-income")).toHaveText("$13.75");
+
+    const table = page.getByTestId("dashboard-recent-transactions").getByRole("table");
+
+    await expect(table.getByRole("row")).toHaveCount(6);
+
+    await expect(table.getByRole("row").nth(1)).toContainText("REF-10001");
+
+    await expect(table.getByRole("row").nth(5)).toContainText("REF-10005");
+  });
+
+  test("navigates to the transactions module", async ({ page }) => {
+    const link = page.getByTestId("dashboard-recent-transactions").getByRole("link", {
+      name: "View all transactions",
+    });
+
+    await expect(link).toHaveAttribute("href", "/en/transactions");
+
+    await link.click();
+
+    await expect(page).toHaveURL(/\/en\/transactions\/?$/);
+  });
 });

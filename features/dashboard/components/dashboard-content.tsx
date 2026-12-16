@@ -26,6 +26,8 @@ import { NetCashFlowCard } from "./net-cash-flow-card";
 
 import { DashboardCharts } from "./dashboard-charts";
 
+import { RecentTransactionsTable } from "./recent-transactions-table";
+
 interface DashboardContentProps {
   query: DashboardQuery;
 }
@@ -128,6 +130,8 @@ export function DashboardContent({ query }: DashboardContentProps) {
           </TooltipProvider>
 
           <DashboardCharts data={data} />
+
+          <RecentTransactionsTable transactions={data.recentTransactions} />
         </>
       )}
     </div>

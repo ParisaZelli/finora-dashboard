@@ -153,6 +153,18 @@
         "unknown": "بدون دسته‌بندی"
       }
     },
+    "recent": {
+      "description": "آخرین فعالیت‌های مالی در بازه گزارش",
+      "viewAll": "مشاهده همه تراکنش‌ها",
+      "tableLabel": "تراکنش‌های اخیر",
+      "reference": "شناسه تراکنش",
+      "date": "تاریخ",
+      "amount": "مبلغ",
+      "status": "وضعیت",
+      "emptyTitle": "تراکنشی وجود ندارد",
+      "emptyDescription": "در بازه زمانی انتخاب‌شده هیچ تراکنشی ثبت نشده است.",
+      "showing": "نمایش {count, number} تراکنش اخیر"
+    },
     "reportingPeriod": "بازه گزارش",
     "asOf": "تا تاریخ",
     "minorUnits": "مبالغ برحسب سنت دلار نمایش داده شده‌اند",
@@ -165,5 +177,18 @@
     "expenseCategories": "دسته‌بندی‌های هزینه",
     "recentTransactions": "تراکنش‌های اخیر",
     "serverError": "خطایی در بارگذاری داشبورد رخ داده است."
+  },
+
+  "TransactionDisplay": {
+    "type": {
+      "income": "درآمد",
+      "expense": "هزینه"
+    },
+    "status": {
+      "completed": "قطعی",
+      "pending": "در انتظار",
+      "failed": "ناموفق",
+      "reversed": "برگشت‌خورده"
+    }
   }
 }

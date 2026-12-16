@@ -95,6 +95,46 @@ export function DashboardSkeleton() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Recent transactions */}
+      <Card className="min-w-0">
+        <CardContent className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-2">
+              <Skeleton className="h-5 w-44 max-w-full" />
+
+              <Skeleton className="h-4 w-56 max-w-full" />
+            </div>
+
+            <Skeleton className="h-9 w-36" />
+          </div>
+
+          <Skeleton className="h-10 w-full" />
+
+          {Array.from({ length: 5 }, (_, index) => (
+            <div
+              key={index}
+              className="flex items-center justify-between gap-4 border-b pb-3 last:border-b-0"
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <Skeleton className="size-10 shrink-0 rounded-xl" />
+
+                <div className="min-w-0 space-y-2">
+                  <Skeleton className="h-4 w-28 max-w-full" />
+
+                  <Skeleton className="h-3 w-16 max-w-full" />
+                </div>
+              </div>
+
+              <Skeleton className="hidden h-4 w-24 sm:block" />
+
+              <Skeleton className="h-4 w-20" />
+
+              <Skeleton className="h-6 w-20 rounded-full" />
+            </div>
+          ))}
+        </CardContent>
+      </Card>
     </div>
   );
 }

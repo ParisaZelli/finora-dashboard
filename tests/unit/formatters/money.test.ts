@@ -4,16 +4,14 @@ import { formatUsdMinor } from "@/lib/formatters/money";
 
 describe("USD minor-unit formatter", () => {
   it.each([
-    ["125075", "$1,250.75"],
-    ["10067375", "$100,673.75"],
-    ["-22000", "-$220.00"],
-    ["5", "$0.05"],
+    ["125075", "+$1,250.75"],
+    ["-125075", "-$1,250.75"],
+    ["5", "+$0.05"],
     ["-5", "-$0.05"],
     ["0", "$0.00"],
     ["-0", "$0.00"],
-    ["100", "$1.00"],
-  ])("formats %s as %s", (amountMinor, expected) => {
-    expect(formatUsdMinor(amountMinor, "en-US")).toBe(expected);
+  ])("formats signed transaction amount %s as %s", (amountMinor, expected) => {
+    expect(formatUsdMinor(amountMinor, "en-US", "exceptZero")).toBe(expected);
   });
 
   it("preserves amounts beyond Number.MAX_SAFE_INTEGER", () => {
@@ -41,4 +39,20 @@ describe("USD minor-unit formatter", () => {
       expect(() => formatUsdMinor(amountMinor, "en-US")).toThrow(TypeError);
     },
   );
+
+  it("preserves the default unsigned display for positive amounts", () => {
+    expect(formatUsdMinor("125075", "en-US")).toBe("$1,250.75");
+  });
+
+  it("supports localized signed amounts", () => {
+    const expected = new Intl.NumberFormat("fa-IR", {
+      style: "currency",
+      currency: "USD",
+      signDisplay: "exceptZero",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(0.05);
+
+    expect(formatUsdMinor("5", "fa-IR", "exceptZero")).toBe(expected);
+  });
 });

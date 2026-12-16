@@ -1,6 +1,12 @@
 const USD_MINOR_UNIT = 100n;
 
-export function formatUsdMinor(amountMinor: string, locale: string): string {
+type MoneySignDisplay = "auto" | "exceptZero";
+
+export function formatUsdMinor(
+  amountMinor: string,
+  locale: string,
+  signDisplay: MoneySignDisplay = "auto",
+): string {
   if (!/^-?\d+$/.test(amountMinor)) {
     throw new TypeError("Invalid minor-unit amount.");
   }
@@ -18,6 +24,7 @@ export function formatUsdMinor(amountMinor: string, locale: string): string {
     currency: "USD",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
+    signDisplay,
   });
 
   const fractionFormatter = new Intl.NumberFormat(locale, {
@@ -28,9 +35,21 @@ export function formatUsdMinor(amountMinor: string, locale: string): string {
 
   const signedWhole = isNegative ? (whole === 0n ? -0 : -whole) : whole;
 
+  // Preserve the sign for amounts smaller than one dollar.
+  const formatter =
+    signDisplay === "exceptZero" && amount !== 0n && whole === 0n
+      ? new Intl.NumberFormat(locale, {
+          style: "currency",
+          currency: "USD",
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+          signDisplay: "always",
+        })
+      : currencyFormatter;
+
   const formattedFraction = fractionFormatter.format(fraction);
 
-  return currencyFormatter
+  return formatter
     .formatToParts(signedWhole)
     .map((part) => (part.type === "fraction" ? formattedFraction : part.value))
     .join("");

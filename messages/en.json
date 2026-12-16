@@ -154,6 +154,18 @@
         "unknown": "Uncategorized"
       }
     },
+    "recent": {
+      "description": "Latest financial activity in this period",
+      "viewAll": "View all transactions",
+      "tableLabel": "Recent transactions",
+      "reference": "Transaction",
+      "date": "Date",
+      "amount": "Amount",
+      "status": "Status",
+      "emptyTitle": "No recent transactions",
+      "emptyDescription": "There are no transactions in the selected reporting period.",
+      "showing": "{count, plural, one {Showing # recent transaction} other {Showing # recent transactions}}"
+    },
     "reportingPeriod": "Reporting period",
     "asOf": "As of",
     "minorUnits": "Amounts shown in USD minor units (cents)",
@@ -166,5 +178,18 @@
     "expenseCategories": "Expense categories",
     "recentTransactions": "Recent transactions",
     "serverError": "Something went wrong while loading the dashboard."
+  },
+
+  "TransactionDisplay": {
+    "type": {
+      "income": "Income",
+      "expense": "Expense"
+    },
+    "status": {
+      "completed": "Completed",
+      "pending": "Pending",
+      "failed": "Failed",
+      "reversed": "Reversed"
+    }
   }
 }
