@@ -216,4 +216,77 @@ describe("Dashboard financial calculations", () => {
 
     expect(result.summary.totalBalanceMinor).toBe("9007199254740994");
   });
+
+  it("keeps daily income consistent with total income", () => {
+    const result = calculate();
+
+    const dailyIncome = result.cashFlow.reduce(
+      (total, point) => total + BigInt(point.incomeMinor),
+      0n,
+    );
+
+    expect(dailyIncome.toString()).toBe(result.summary.totalIncomeMinor);
+  });
+
+  it("keeps daily expenses consistent with total expenses", () => {
+    const result = calculate();
+
+    const dailyExpenses = result.cashFlow.reduce(
+      (total, point) => total + BigInt(point.expensesMinor),
+      0n,
+    );
+
+    expect(dailyExpenses.toString()).toBe(result.summary.totalExpensesMinor);
+  });
+
+  it("keeps category totals consistent with total expenses", () => {
+    const result = calculate();
+
+    const categoryExpenses = result.expenseBreakdown.reduce(
+      (total, category) => total + BigInt(category.amountMinor),
+      0n,
+    );
+
+    expect(categoryExpenses.toString()).toBe(result.summary.totalExpensesMinor);
+  });
+
+  it("keeps net cash flow consistent with financial totals", () => {
+    const { summary } = calculate();
+
+    const netCashFlow = BigInt(summary.totalIncomeMinor) - BigInt(summary.totalExpensesMinor);
+
+    expect(netCashFlow.toString()).toBe(summary.netCashFlowMinor);
+  });
+
+  it("does not mutate the original transactions", () => {
+    const original = structuredClone(transactions);
+
+    calculate();
+
+    expect(transactions).toEqual(original);
+  });
+
+  it("returns only the five latest transactions in descending order", () => {
+    const items = [4, 10, 7, 5, 9, 6, 8].map((day) =>
+      createTransaction({
+        id: `TXN-${day}`,
+        occurredAt: `2026-12-${String(day).padStart(2, "0")}T00:00:00.000Z`,
+      }),
+    );
+
+    const result = calculateDashboard({
+      transactions: items,
+      range: "7d",
+      asOf: "2026-12-10",
+      openingBalanceMinor: "0",
+    });
+
+    expect(result.recentTransactions.map((transaction) => transaction.id)).toEqual([
+      "TXN-10",
+      "TXN-9",
+      "TXN-8",
+      "TXN-7",
+      "TXN-6",
+    ]);
+  });
 });

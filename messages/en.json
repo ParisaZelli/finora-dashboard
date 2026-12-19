@@ -106,6 +106,7 @@
   },
 
   "Dashboard": {
+    "demoNotice": "Demo data — synthetic financial information",
     "range": {
       "label": "Reporting period",
       "7d": "Last 7 days",

@@ -23,8 +23,10 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
 
+  const ranges = searchParams.getAll("range");
+
   const result = dashboardQuerySchema.safeParse({
-    range: searchParams.get("range") ?? undefined,
+    range: ranges.length > 1 ? ranges : ranges[0],
   });
 
   if (!result.success) {

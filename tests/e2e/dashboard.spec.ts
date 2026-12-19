@@ -1,4 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
+import { dashboardResponseSchema } from "@/features/dashboard/schemas/dashboard.schema";
+import AxeBuilder from "@axe-core/playwright";
 
 async function loginAsAdmin(page: Page) {
   await page.goto("/en/login");
@@ -19,6 +21,20 @@ async function loginAsAdmin(page: Page) {
     }),
   ).toBeVisible();
 }
+
+test("rejects unauthenticated dashboard API requests", async ({ request }) => {
+  const response = await request.get("/api/dashboard?range=30d");
+
+  expect(response.status()).toBe(401);
+
+  const body = await response.json();
+
+  expect(body).toMatchObject({
+    code: "UNAUTHORIZED",
+  });
+
+  expect(body).not.toHaveProperty("summary");
+});
 
 test.describe("Financial Dashboard", () => {
   test.beforeEach(async ({ page }) => {
@@ -207,4 +223,134 @@ test.describe("Financial Dashboard", () => {
 
     await expect(page).toHaveURL(/\/en\/transactions\/?$/);
   });
+
+  test("rejects invalid dashboard query parameters", async ({ page }) => {
+    const invalidQueries = ["range=90d", "range=", "range=invalid", "range=7d&range=30d"];
+
+    for (const query of invalidQueries) {
+      const response = await page.request.get(`/api/dashboard?${query}`);
+
+      expect(response.status()).toBe(400);
+
+      expect(await response.json()).toMatchObject({
+        code: "INVALID_QUERY",
+      });
+    }
+  });
+
+  test("prevents HTTP caching of financial responses", async ({ page }) => {
+    const response = await page.request.get("/api/dashboard?range=30d");
+
+    expect(response.status()).toBe(200);
+
+    const cacheControl = response.headers()["cache-control"];
+
+    expect(cacheControl).toContain("private");
+    expect(cacheControl).toContain("no-store");
+  });
+
+  test("returns a valid financial response for both ranges", async ({ page }) => {
+    for (const range of ["7d", "30d"] as const) {
+      const response = await page.request.get(`/api/dashboard?range=${range}`);
+
+      expect(response.status()).toBe(200);
+
+      const data = dashboardResponseSchema.parse(await response.json());
+
+      expect(data.period.range).toBe(range);
+
+      expect(data.cashFlow).toHaveLength(range === "7d" ? 7 : 30);
+
+      expect(data.recentTransactions.length).toBeLessThanOrEqual(5);
+    }
+  });
+
+  test("preserves financial data when refresh fails and recovers on retry", async ({ page }) => {
+    const balance = page.getByTestId("dashboard-balance");
+
+    await expect(balance).toHaveText("$100,673.75");
+
+    const apiPattern = "**/api/dashboard?*";
+
+    await page.route(apiPattern, async (route) => {
+      await route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        body: JSON.stringify({
+          code: "INTERNAL_ERROR",
+          message: "Temporary server error.",
+        }),
+      });
+    });
+
+    await page
+      .getByRole("button", {
+        name: "Refresh dashboard",
+      })
+      .click();
+
+    const errorMessage = page.getByText("Unable to refresh the latest financial information.", {
+      exact: true,
+    });
+
+    await expect(errorMessage).toBeVisible();
+
+    // Existing financial data must remain visible.
+    await expect(balance).toHaveText("$100,673.75");
+
+    await expect(page.getByTestId("dashboard-cash-flow-chart")).toBeVisible();
+
+    await expect(page.getByTestId("dashboard-recent-transactions")).toBeVisible();
+
+    // Restore normal API requests.
+    await page.unroute(apiPattern);
+
+    await page
+      .getByRole("button", {
+        name: "Try again",
+        exact: true,
+      })
+      .click();
+
+    await expect(errorMessage).not.toBeVisible();
+
+    await expect(balance).toHaveText("$100,673.75");
+  });
+
+  for (const locale of ["en", "fa"] as const) {
+    for (const theme of ["light", "dark"] as const) {
+      test(`passes accessibility checks in ${locale} ${theme} mode`, async ({ page }, testInfo) => {
+        await page.addInitScript((selectedTheme) => {
+          localStorage.setItem("finora-theme", selectedTheme);
+        }, theme);
+
+        await page.goto(`/${locale}/dashboard`);
+
+        await expect(page.getByTestId("dashboard-balance")).toBeVisible();
+
+        await expect(page.locator("html")).toHaveAttribute("lang", locale);
+
+        await expect(page.locator("html")).toHaveAttribute("dir", locale === "fa" ? "rtl" : "ltr");
+
+        await expect(page.locator("html")).toHaveClass(new RegExp(`(^|\\s)${theme}(\\s|$)`));
+
+        await expect(
+          page.getByTestId("dashboard-cash-flow-chart").locator("svg.recharts-surface").first(),
+        ).toBeVisible();
+
+        const results = await new AxeBuilder({
+          page,
+        })
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+          .analyze();
+
+        await testInfo.attach("accessibility-results", {
+          body: JSON.stringify(results.violations, null, 2),
+          contentType: "application/json",
+        });
+
+        expect(results.violations).toEqual([]);
+      });
+    }
+  }
 });

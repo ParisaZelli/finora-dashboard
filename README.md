@@ -69,3 +69,16 @@ GitHub Actions validates code formatting, linting, TypeScript, automated tests, 
 The test suite includes authentication, role-based authorization, protected routes, and HTTP 401/403 response verification.
 
 All financial records and authentication identities used in tests are synthetic.
+
+## Financial Dashboard
+
+The dashboard demonstrates an enterprise-oriented
+financial interface built with Next.js, TypeScript,
+TanStack Query, Recharts, and Tailwind CSS.
+
+Key capabilities include server-side data fetching,
+query hydration, precise financial calculations,
+interactive analytics, reusable transaction components,
+and bilingual RTL/LTR support.
+
+[Read the dashboard architecture documentation](docs/dashboard.md)

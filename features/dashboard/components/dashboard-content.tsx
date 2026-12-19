@@ -71,6 +71,12 @@ export function DashboardContent({ query }: DashboardContentProps) {
         }
       />
 
+      <p className="flex items-center gap-2 text-xs text-muted-foreground">
+        <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-chart-1" />
+
+        {t("demoNotice")}
+      </p>
+
       {!data ? (
         <Card>
           <CardContent className="space-y-4 py-8 text-center">
