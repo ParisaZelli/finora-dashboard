@@ -103,5 +103,94 @@
       "operator": "Manage transactions and review discrepancies.",
       "viewer": "Read-only access to financial information."
     }
+  },
+
+  "Dashboard": {
+    "demoNotice": "Demo data — synthetic financial information",
+    "range": {
+      "label": "Reporting period",
+      "7d": "Last 7 days",
+      "30d": "Last 30 days"
+    },
+    "summary": {
+      "balance": "Total Balance",
+      "income": "Total Income",
+      "expenses": "Total Expenses",
+      "netCashFlow": "Net Cash Flow",
+      "pendingTransactions": "Pending Transactions"
+    },
+    "kpi": {
+      "aboutMetric": "About {metric}",
+      "balanceDescription": "As of {date}",
+      "balanceTooltip": "Opening balance plus all completed income, minus completed expenses up to the reporting date.",
+      "incomeDescription": "Completed income in period",
+      "incomeTooltip": "Total amount of completed income transactions within the selected reporting period.",
+      "expensesDescription": "Completed expenses in period",
+      "expensesTooltip": "Total amount of completed expense transactions within the selected reporting period.",
+      "pendingDescription": "Awaiting settlement",
+      "pendingTooltip": "Number of pending transactions within the selected reporting period.",
+      "netTooltip": "Completed income minus completed expenses within the selected reporting period.",
+      "positiveCashFlow": "Income exceeds expenses",
+      "negativeCashFlow": "Expenses exceed income",
+      "neutralCashFlow": "Income and expenses are equal"
+    },
+    "charts": {
+      "cashFlow": "Cash Flow",
+      "cashFlowDescription": "Completed income and expenses over time",
+      "expenseBreakdown": "Expense Breakdown",
+      "expenseDescription": "Distribution of completed expenses by category",
+      "income": "Income",
+      "expenses": "Expenses",
+      "totalExpenses": "Total Expenses",
+      "date": "Date",
+      "noCashFlow": "No completed cash flow in this period.",
+      "noExpenses": "No completed expenses in this period.",
+      "outOfRange": "These amounts exceed the chart's supported numeric range.",
+      "viewData": "View chart data",
+      "categories": {
+        "operations": "Operations",
+        "payroll": "Payroll",
+        "services": "Services",
+        "other": "Other",
+        "unknown": "Uncategorized"
+      }
+    },
+    "recent": {
+      "description": "Latest financial activity in this period",
+      "viewAll": "View all transactions",
+      "tableLabel": "Recent transactions",
+      "reference": "Transaction",
+      "date": "Date",
+      "amount": "Amount",
+      "status": "Status",
+      "emptyTitle": "No recent transactions",
+      "emptyDescription": "There are no transactions in the selected reporting period.",
+      "showing": "{count, plural, one {Showing # recent transaction} other {Showing # recent transactions}}"
+    },
+    "reportingPeriod": "Reporting period",
+    "asOf": "As of",
+    "minorUnits": "Amounts shown in USD minor units (cents)",
+    "refresh": "Refresh dashboard",
+    "refreshing": "Updating dashboard...",
+    "loadError": "Unable to load financial information.",
+    "refreshError": "Unable to refresh the latest financial information.",
+    "retry": "Try again",
+    "cashFlowPoints": "Cash flow data points",
+    "expenseCategories": "Expense categories",
+    "recentTransactions": "Recent transactions",
+    "serverError": "Something went wrong while loading the dashboard."
+  },
+
+  "TransactionDisplay": {
+    "type": {
+      "income": "Income",
+      "expense": "Expense"
+    },
+    "status": {
+      "completed": "Completed",
+      "pending": "Pending",
+      "failed": "Failed",
+      "reversed": "Reversed"
+    }
   }
 }

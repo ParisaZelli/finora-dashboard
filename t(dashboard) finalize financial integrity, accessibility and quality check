@@ -1,0 +1,10 @@
+ README.md                                          |  13 [32m++[m
+ app/api/dashboard/route.ts                         |   4 [32m+[m[31m-[m
+ .../dashboard/components/dashboard-content.tsx     |   6 [32m+[m
+ messages/en.json                                   |   1 [32m+[m
+ messages/fa.json                                   |   1 [32m+[m
+ package-lock.json                                  |  17 [32m+++[m
+ package.json                                       |   1 [32m+[m
+ tests/e2e/dashboard.spec.ts                        | 146 [32m+++++++++++++++++++++[m
+ tests/unit/dashboard/calculate-dashboard.test.ts   |  73 [32m+++++++++++[m
+ 9 files changed, 261 insertions(+), 1 deletion(-)

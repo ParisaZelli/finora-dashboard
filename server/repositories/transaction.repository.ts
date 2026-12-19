@@ -7,21 +7,25 @@ import type {
   TransactionListResponse,
 } from "@/features/transactions/types/transaction.types";
 
+export const DEMO_AS_OF = "2026-12-10";
+
 const statuses: TransactionStatus[] = ["completed", "pending", "failed", "reversed"];
 
 const transactions: Transaction[] = Array.from({ length: 100 }, (_, index) => {
   const number = index + 1;
 
-  const date = new Date(Date.UTC(2026, 11, 10 - index)).toISOString();
+  const date = new Date(
+    Date.parse(`${DEMO_AS_OF}T00:00:00.000Z`) - index * 86_400_000,
+  ).toISOString();
 
-  const type = index % 2 === 0 ? "income" : "expense";
+  const type = Math.floor(index / 4) % 2 === 0 ? "income" : "expense";
 
   return {
     id: `TXN-${1000 + number}`,
     referenceNumber: `REF-${10000 + number}`,
 
     accountId: `ACC-${(index % 5) + 1}`,
-    categoryId: `CAT-${(index % 4) + 1}`,
+    categoryId: `CAT-${(Math.floor(index / 8) % 4) + 1}`,
 
     type,
 
@@ -65,4 +69,8 @@ export function getTransactionList(query: TransactionQuery): TransactionListResp
       totalPages,
     },
   };
+}
+
+export function getAllTransactions(): readonly Transaction[] {
+  return transactions;
 }
