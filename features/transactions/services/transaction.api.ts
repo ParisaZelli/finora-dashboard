@@ -6,11 +6,13 @@ import type { TransactionQuery } from "../types/transaction.types";
 
 export const transactionApi = {
   getList(params: TransactionQuery, signal?: AbortSignal) {
-    const searchParams = new URLSearchParams({
-      page: String(params.page),
-      pageSize: String(params.pageSize),
-      status: params.status,
-    });
+    const searchParams = new URLSearchParams();
+
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined) {
+        searchParams.set(key, String(value));
+      }
+    }
 
     return fetchJson(
       `/api/transactions?${searchParams.toString()}`,

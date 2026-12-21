@@ -7,6 +7,8 @@ import type {
   TransactionListResponse,
 } from "@/features/transactions/types/transaction.types";
 
+import { filterAndSortTransactions } from "@/features/transactions/utils/query-transactions";
+
 export const DEMO_AS_OF = "2026-12-10";
 
 const statuses: TransactionStatus[] = ["completed", "pending", "failed", "reversed"];
@@ -45,12 +47,9 @@ const transactions: Transaction[] = Array.from({ length: 100 }, (_, index) => {
 });
 
 export function getTransactionList(query: TransactionQuery): TransactionListResponse {
-  const { page, pageSize, status } = query;
+  const { page, pageSize } = query;
 
-  const filteredTransactions =
-    status === "all"
-      ? transactions
-      : transactions.filter((transaction) => transaction.status === status);
+  const filteredTransactions = filterAndSortTransactions(getAllTransactions(), query);
 
   const totalItems = filteredTransactions.length;
 

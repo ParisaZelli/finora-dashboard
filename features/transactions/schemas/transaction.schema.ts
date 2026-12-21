@@ -30,12 +30,46 @@ export const transactionSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 
-export const transactionQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).max(100000).default(1),
+const positiveIntegerQuerySchema = z.union([
+  z.number(),
+  z
+    .string()
+    .regex(/^[1-9]\d*$/)
+    .transform(Number),
+]);
 
-  pageSize: z.coerce.number().int().min(1).max(100).default(10),
+export const transactionQuerySchema = z
+  .strictObject({
+    // Pagination
+    page: positiveIntegerQuerySchema.pipe(z.number().int().min(1).max(100000)).default(1),
 
-  status: z.enum(["all", "pending", "completed", "failed", "reversed"]).default("all"),
-});
+    pageSize: positiveIntegerQuerySchema.pipe(z.number().int().min(1).max(100)).default(10),
+
+    // Search
+    search: z.string().trim().max(100).optional(),
+
+    // Filters
+    status: z.enum(["all", "pending", "completed", "failed", "reversed"]).default("all"),
+
+    type: z.enum(["all", "income", "expense"]).optional(),
+
+    accountId: z.string().trim().min(1).max(64).optional(),
+
+    categoryId: z.string().trim().min(1).max(64).optional(),
+
+    // Date range
+    from: z.iso.date().optional(),
+
+    to: z.iso.date().optional(),
+
+    // Sorting
+    sortBy: z.enum(["occurredAt", "amount", "referenceNumber"]).optional(),
+
+    sortOrder: z.enum(["asc", "desc"]).optional(),
+  })
+  .refine(({ from, to }) => !from || !to || from <= to, {
+    message: "Start date must be before or equal to end date.",
+    path: ["to"],
+  });
 
 export const transactionListResponseSchema = paginatedResponseSchema(transactionSchema);

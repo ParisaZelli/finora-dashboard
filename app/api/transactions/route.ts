@@ -1,12 +1,9 @@
 import { connection } from "next/server";
 
-import { transactionQuerySchema } from "@/features/transactions/schemas/transaction.schema";
-
-import { getTransactionList } from "@/server/repositories/transaction.repository";
-
+import { parseTransactionSearchParams } from "@/features/transactions/utils/parse-transaction-search-params";
 import { apiPermissionError } from "@/lib/auth/guards";
-
 import { PERMISSIONS } from "@/lib/auth/permissions";
+import { getTransactionList } from "@/server/repositories/transaction.repository";
 
 const responseHeaders = {
   "Cache-Control": "private, no-store",
@@ -23,19 +20,13 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
 
-  const result = transactionQuerySchema.safeParse({
-    page: searchParams.get("page") ?? undefined,
-
-    pageSize: searchParams.get("pageSize") ?? undefined,
-
-    status: searchParams.get("status") ?? undefined,
-  });
+  const result = parseTransactionSearchParams(searchParams);
 
   if (!result.success) {
     return Response.json(
       {
-        code: "INVALID_QUERY",
-        message: "Invalid transaction query.",
+        code: "VALIDATION_ERROR",
+        message: "Invalid transaction query parameters.",
       },
       {
         status: 400,
@@ -44,9 +35,10 @@ export async function GET(request: Request) {
     );
   }
 
-  const transactions = getTransactionList(result.data);
+  const data = getTransactionList(result.data);
 
-  return Response.json(transactions, {
+  return Response.json(data, {
+    status: 200,
     headers: responseHeaders,
   });
 }
