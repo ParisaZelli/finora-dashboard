@@ -191,5 +191,37 @@
       "failed": "ناموفق",
       "reversed": "برگشت‌خورده"
     }
+  },
+
+  "DataTable": {
+    "columns": "ستون‌ها",
+    "toggleColumns": "مدیریت نمایش ستون‌ها",
+    "rowsPerPage": "تعداد در صفحه",
+    "totalRows": "مجموع {count, number} رکورد",
+    "selectedRows": "{count, number} رکورد انتخاب شده",
+    "page": "صفحه {page, number} از {totalPages, number}",
+    "previous": "قبلی",
+    "next": "بعدی",
+    "noResults": "هیچ رکوردی یافت نشد.",
+    "retry": "تلاش مجدد",
+    "updating": "در حال به‌روزرسانی اطلاعات...",
+    "selectPage": "انتخاب همه ردیف‌های این صفحه",
+    "selectRow": "انتخاب ردیف {id}"
+  },
+  "TransactionsTable": {
+    "title": "تراکنش‌ها",
+    "subtitle": "مشاهده و مدیریت تراکنش‌های مالی",
+    "demoNotice": "داده‌های آزمایشی — اطلاعات مالی شبیه‌سازی‌شده",
+    "reference": "شماره مرجع",
+    "description": "شرح تراکنش",
+    "type": "نوع تراکنش",
+    "status": "وضعیت",
+    "account": "حساب",
+    "category": "دسته‌بندی",
+    "date": "تاریخ",
+    "amount": "مبلغ",
+    "income": "درآمد",
+    "expense": "هزینه",
+    "loadError": "دریافت اطلاعات تراکنش‌ها با خطا مواجه شد."
   }
 }

@@ -192,5 +192,37 @@
       "failed": "Failed",
       "reversed": "Reversed"
     }
+  },
+
+  "DataTable": {
+    "columns": "Columns",
+    "toggleColumns": "Toggle columns",
+    "rowsPerPage": "Rows per page",
+    "totalRows": "{count, number} total records",
+    "selectedRows": "{count, number} selected",
+    "page": "Page {page, number} of {totalPages, number}",
+    "previous": "Previous",
+    "next": "Next",
+    "noResults": "No records found.",
+    "retry": "Try again",
+    "updating": "Updating data...",
+    "selectPage": "Select all rows on this page",
+    "selectRow": "Select row {id}"
+  },
+  "TransactionsTable": {
+    "title": "Transactions",
+    "subtitle": "View and manage your financial transactions.",
+    "demoNotice": "Demo data — synthetic financial information",
+    "reference": "Reference",
+    "description": "Description",
+    "type": "Type",
+    "status": "Status",
+    "account": "Account",
+    "category": "Category",
+    "date": "Date",
+    "amount": "Amount",
+    "income": "Income",
+    "expense": "Expense",
+    "loadError": "Unable to load transactions."
   }
 }

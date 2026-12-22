@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 
 import { getTranslations } from "next-intl/server";
 
-import { PageHeader } from "@/components/shared/page-header";
-import { ModulePlaceholder } from "@/components/shared/module-placeholder";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { requirePageUser } from "@/lib/auth/guards";
+import { Suspense } from "react";
+import { TransactionsView } from "@/features/transactions/components/transactions-view";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.transactions");
@@ -16,16 +17,16 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function TransactionsPage() {
+async function AuthorizedTransactions() {
   await requirePageUser(PERMISSIONS.TRANSACTION_VIEW);
 
-  const t = await getTranslations("Pages.transactions");
+  return <TransactionsView />;
+}
 
+export default function TransactionsPage() {
   return (
-    <div className="space-y-6">
-      <PageHeader title={t("title")} description={t("description")} />
-
-      <ModulePlaceholder title={t("module")} />
-    </div>
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+      <AuthorizedTransactions />
+    </Suspense>
   );
 }
