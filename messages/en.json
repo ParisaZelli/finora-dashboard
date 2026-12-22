@@ -223,7 +223,10 @@
     "amount": "Amount",
     "income": "Income",
     "expense": "Expense",
-    "loadError": "Unable to load transactions."
+    "loadError": "Unable to load transactions.",
+    "newTransaction": "New transaction",
+    "actions": "Actions",
+    "edit": "Edit transaction"
   },
 
   "TransactionFilters": {
@@ -250,5 +253,35 @@
     "calendarNote": "Date filters use Gregorian dates in UTC.",
     "invalidDateRange": "The selected date range is invalid.",
     "invalidQuery": "Some URL parameters are invalid. Default settings are being used. Reset filters to continue."
+  },
+
+  "TransactionForm": {
+    "createTitle": "New transaction",
+    "editTitle": "Edit transaction",
+    "createDescription": "Create a demo transaction with an initial pending status.",
+    "editDescription": "Update the pending transaction.",
+    "type": "Transaction type",
+    "income": "Income",
+    "expense": "Expense",
+    "amount": "Amount (USD)",
+    "account": "Account",
+    "category": "Category",
+    "selectAccount": "Select an account",
+    "selectCategory": "Select a category",
+    "date": "Transaction date (UTC)",
+    "description": "Description",
+    "cancel": "Cancel",
+    "create": "Create transaction",
+    "saveChanges": "Save changes",
+    "required": "This field is required.",
+    "invalidAmount": "Enter a positive amount with up to two decimal places.",
+    "invalidDate": "Enter a valid date.",
+    "invalidDescription": "Description must contain 3 to 250 characters.",
+    "invalidReference": "The selected account or category is invalid.",
+    "createSuccess": "Transaction created successfully.",
+    "updateSuccess": "Transaction updated successfully.",
+    "saveError": "Unable to save the transaction. Check the transaction list before retrying.",
+    "conflict": "This transaction has changed. Close the form, refresh the list and try again.",
+    "notEditable": "This transaction can no longer be edited."
   }
 }

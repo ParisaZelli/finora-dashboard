@@ -4,6 +4,13 @@ import { transactionListResponseSchema } from "../schemas/transaction.schema";
 
 import type { TransactionQuery } from "../types/transaction.types";
 
+import { transactionSchema } from "../schemas/transaction.schema";
+
+import type {
+  CreateTransactionInput,
+  UpdateTransactionInput,
+} from "../schemas/transaction-write.schema";
+
 export const transactionApi = {
   getList(params: TransactionQuery, signal?: AbortSignal) {
     const searchParams = new URLSearchParams();
@@ -20,4 +27,22 @@ export const transactionApi = {
       { signal },
     );
   },
+
+  create: (payload: CreateTransactionInput) =>
+    fetchJson("/api/transactions", transactionSchema, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    }),
+
+  update: (id: string, payload: UpdateTransactionInput) =>
+    fetchJson(`/api/transactions/${encodeURIComponent(id)}`, transactionSchema, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    }),
 };

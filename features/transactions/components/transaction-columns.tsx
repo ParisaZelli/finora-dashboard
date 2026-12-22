@@ -11,7 +11,14 @@ import type { Transaction } from "../types/transaction.types";
 import { TransactionStatusBadge } from "./transaction-status-badge";
 import { TransactionAmount } from "./transaction-amount";
 
-export function useTransactionColumns() {
+import { Pencil } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+
+export function useTransactionColumns(
+  canEdit: boolean,
+  onEdit: (transaction: Transaction) => void,
+) {
   const t = useTranslations("TransactionsTable");
   const format = useFormatter();
 
@@ -109,7 +116,33 @@ export function useTransactionColumns() {
           </div>
         ),
       },
+
+      ...(canEdit
+        ? [
+            {
+              id: "actions",
+
+              header: t("actions"),
+
+              enableHiding: false,
+
+              enableSorting: false,
+
+              cell: ({ row }) =>
+                row.original.status === "pending" ? (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onEdit(row.original)}
+                    aria-label={`${t("edit")} ${row.original.referenceNumber}`}
+                  >
+                    <Pencil className="size-4" aria-hidden="true" />
+                  </Button>
+                ) : null,
+            } satisfies ColumnDef<Transaction>,
+          ]
+        : []),
     ],
-    [t, format],
+    [t, format, canEdit, onEdit],
   );
 }

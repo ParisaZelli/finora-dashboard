@@ -7,11 +7,30 @@ import type {
   TransactionListResponse,
 } from "@/features/transactions/types/transaction.types";
 
+import { transactionSchema } from "@/features/transactions/schemas/transaction.schema";
+
+import type {
+  CreateTransactionInput,
+  UpdateTransactionInput,
+} from "@/features/transactions/schemas/transaction-write.schema";
+
 import { filterAndSortTransactions } from "@/features/transactions/utils/query-transactions";
 
 export const DEMO_AS_OF = "2026-12-10";
 
 const statuses: TransactionStatus[] = ["completed", "pending", "failed", "reversed"];
+
+const demoGlobal = globalThis as typeof globalThis & {
+  __finoraTransactions?: Transaction[];
+};
+
+function getTransactionStore(): Transaction[] {
+  if (!demoGlobal.__finoraTransactions) {
+    demoGlobal.__finoraTransactions = [...transactions];
+  }
+
+  return demoGlobal.__finoraTransactions;
+}
 
 const transactions: Transaction[] = Array.from({ length: 100 }, (_, index) => {
   const number = index + 1;
@@ -71,5 +90,123 @@ export function getTransactionList(query: TransactionQuery): TransactionListResp
 }
 
 export function getAllTransactions(): readonly Transaction[] {
-  return transactions;
+  return getTransactionStore();
+}
+
+export type TransactionWriteResult =
+  | {
+      ok: true;
+      data: Transaction;
+    }
+  | {
+      ok: false;
+      code: "INVALID_REFERENCE" | "NOT_FOUND" | "NOT_EDITABLE" | "CONFLICT";
+    };
+
+function hasValidReferences(
+  rows: readonly Transaction[],
+  accountId: string,
+  categoryId: string,
+): boolean {
+  const accountExists = rows.some((row) => row.accountId === accountId);
+
+  const categoryExists = rows.some((row) => row.categoryId === categoryId);
+
+  return accountExists && categoryExists;
+}
+
+export function createTransaction(input: CreateTransactionInput): TransactionWriteResult {
+  const rows = getTransactionStore();
+
+  if (!hasValidReferences(rows, input.accountId, input.categoryId)) {
+    return {
+      ok: false,
+      code: "INVALID_REFERENCE",
+    };
+  }
+
+  const nextReference =
+    rows.reduce((maximum, row) => {
+      const sequence = Number(row.referenceNumber.replace("REF-", ""));
+
+      return Number.isSafeInteger(sequence) ? Math.max(maximum, sequence) : maximum;
+    }, 10000) + 1;
+
+  const now = new Date().toISOString();
+
+  const transaction = transactionSchema.parse({
+    ...input,
+
+    id: `TXN-${nextReference - 9000}`,
+
+    referenceNumber: `REF-${nextReference}`,
+
+    status: "pending",
+
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  rows.push(transaction);
+
+  return {
+    ok: true,
+    data: transaction,
+  };
+}
+
+export function updateTransaction(
+  id: string,
+  input: UpdateTransactionInput,
+): TransactionWriteResult {
+  const rows = getTransactionStore();
+
+  const index = rows.findIndex((row) => row.id === id);
+
+  const current = rows[index];
+
+  if (!current) {
+    return {
+      ok: false,
+      code: "NOT_FOUND",
+    };
+  }
+
+  if (current.status !== "pending") {
+    return {
+      ok: false,
+      code: "NOT_EDITABLE",
+    };
+  }
+
+  if (current.updatedAt !== input.expectedUpdatedAt) {
+    return {
+      ok: false,
+      code: "CONFLICT",
+    };
+  }
+
+  if (!hasValidReferences(rows, input.accountId, input.categoryId)) {
+    return {
+      ok: false,
+      code: "INVALID_REFERENCE",
+    };
+  }
+
+  const { expectedUpdatedAt, ...changes } = input;
+
+  const updatedAt = new Date(Math.max(Date.now(), Date.parse(expectedUpdatedAt) + 1)).toISOString();
+
+  const updatedTransaction = transactionSchema.parse({
+    ...current,
+    ...changes,
+    updatedAt,
+  });
+
+  rows[index] = updatedTransaction;
+
+  return {
+    ok: true,
+    data: updatedTransaction,
+  };
 }

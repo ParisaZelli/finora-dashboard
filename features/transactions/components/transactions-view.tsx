@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import type { OnChangeFn, PaginationState, SortingState } from "@tanstack/react-table";
 
@@ -19,18 +19,53 @@ import { useTransactionColumns } from "./transaction-columns";
 
 import { TransactionFilters, type TransactionFilterOptions } from "./transaction-filters";
 
+import { Plus } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+
+import { TransactionFormDialog } from "./transaction-form-dialog";
+
 interface TransactionsViewProps {
   filterOptions: TransactionFilterOptions;
+
+  canCreate: boolean;
+  canEdit: boolean;
 }
+
+type TransactionDialogState =
+  | {
+      mode: "create";
+    }
+  | {
+      mode: "edit";
+      transaction: Transaction;
+    }
+  | null;
 
 const EMPTY_TRANSACTIONS: Transaction[] = [];
 
-export function TransactionsView({ filterOptions }: TransactionsViewProps) {
+export function TransactionsView({ filterOptions, canCreate, canEdit }: TransactionsViewProps) {
   const t = useTranslations("TransactionsTable");
 
   const filterT = useTranslations("TransactionFilters");
 
-  const columns = useTransactionColumns();
+  const [dialog, setDialog] = useState<TransactionDialogState>(null);
+
+  const handleEdit = useCallback(
+    (transaction: Transaction) => {
+      if (!canEdit || transaction.status !== "pending") {
+        return;
+      }
+
+      setDialog({
+        mode: "edit",
+        transaction,
+      });
+    },
+    [canEdit],
+  );
+
+  const columns = useTransactionColumns(canEdit, handleEdit);
 
   const { query, invalid, updateQuery, resetFilters } = useTransactionQueryState();
 
@@ -133,12 +168,22 @@ export function TransactionsView({ filterOptions }: TransactionsViewProps) {
 
   return (
     <section className="min-w-0 space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
 
-        <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
+          <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
 
-        <p className="text-xs text-muted-foreground">{t("demoNotice")}</p>
+          <p className="text-xs text-muted-foreground">{t("demoNotice")}</p>
+        </div>
+
+        {canCreate && (
+          <Button onClick={() => setDialog({ mode: "create" })}>
+            <Plus className="size-4" aria-hidden="true" />
+
+            {t("newTransaction")}
+          </Button>
+        )}
       </div>
 
       {invalid && (
@@ -190,6 +235,18 @@ export function TransactionsView({ filterOptions }: TransactionsViewProps) {
           void refetch();
         }}
       />
+
+      {dialog && (
+        <TransactionFormDialog
+          key={dialog.mode === "edit" ? dialog.transaction.id : "create"}
+
+          transaction={dialog.mode === "edit" ? dialog.transaction : undefined}
+
+          options={filterOptions}
+
+          onClose={() => setDialog(null)}
+        />
+      )}
     </section>
   );
 }
