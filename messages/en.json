@@ -224,5 +224,31 @@
     "income": "Income",
     "expense": "Expense",
     "loadError": "Unable to load transactions."
+  },
+
+  "TransactionFilters": {
+    "search": "Search",
+    "searchPlaceholder": "Search by reference or description...",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "completed": "Completed",
+    "pending": "Pending",
+    "failed": "Failed",
+    "reversed": "Reversed",
+    "type": "Transaction type",
+    "allTypes": "All types",
+    "income": "Income",
+    "expense": "Expense",
+    "account": "Account",
+    "allAccounts": "All accounts",
+    "category": "Category",
+    "allCategories": "All categories",
+    "from": "From date",
+    "to": "To date",
+    "reset": "Reset filters",
+    "activeFilters": "Active filters ({count, number})",
+    "calendarNote": "Date filters use Gregorian dates in UTC.",
+    "invalidDateRange": "The selected date range is invalid.",
+    "invalidQuery": "Some URL parameters are invalid. Default settings are being used. Reset filters to continue."
   }
 }

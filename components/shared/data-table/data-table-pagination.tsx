@@ -27,6 +27,8 @@ export function DataTablePagination({
 
   const pageCount = Math.ceil(totalRows / pageSize);
 
+  const pageSizeOptions = Array.from(new Set([...PAGE_SIZES, pageSize])).sort((a, b) => a - b);
+
   const canPreviousPage = pageIndex > 0;
   const canNextPage = pageIndex + 1 < pageCount;
 
@@ -49,7 +51,7 @@ export function DataTablePagination({
             }
             className="h-9 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
           >
-            {PAGE_SIZES.map((size) => (
+            {pageSizeOptions.map((size) => (
               <option key={size} value={size}>
                 {format.number(size)}
               </option>

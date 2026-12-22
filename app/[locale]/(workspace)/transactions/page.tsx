@@ -7,6 +7,7 @@ import { requirePageUser } from "@/lib/auth/guards";
 import { Suspense } from "react";
 import { TransactionsView } from "@/features/transactions/components/transactions-view";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getAllTransactions } from "@/server/repositories/transaction.repository";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages.transactions");
@@ -20,7 +21,15 @@ export async function generateMetadata(): Promise<Metadata> {
 async function AuthorizedTransactions() {
   await requirePageUser(PERMISSIONS.TRANSACTION_VIEW);
 
-  return <TransactionsView />;
+  const transactions = getAllTransactions();
+
+  const filterOptions = {
+    accountIds: Array.from(new Set(transactions.map((item) => item.accountId))).sort(),
+
+    categoryIds: Array.from(new Set(transactions.map((item) => item.categoryId))).sort(),
+  };
+
+  return <TransactionsView filterOptions={filterOptions} />;
 }
 
 export default function TransactionsPage() {

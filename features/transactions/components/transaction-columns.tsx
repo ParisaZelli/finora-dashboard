@@ -21,6 +21,8 @@ export function useTransactionColumns() {
         accessorKey: "referenceNumber",
         header: t("reference"),
         enableHiding: false,
+        enableSorting: true,
+        sortDescFirst: false,
 
         cell: ({ row }) => (
           <span dir="ltr" className="font-medium tabular-nums">
@@ -32,6 +34,7 @@ export function useTransactionColumns() {
       {
         accessorKey: "description",
         header: t("description"),
+        enableSorting: false,
 
         cell: ({ row }) => (
           <span className="block max-w-60 truncate" title={row.original.description}>
@@ -43,6 +46,7 @@ export function useTransactionColumns() {
       {
         accessorKey: "type",
         header: t("type"),
+        enableSorting: false,
 
         cell: ({ row }) => <span>{t(row.original.type)}</span>,
       },
@@ -50,6 +54,7 @@ export function useTransactionColumns() {
       {
         accessorKey: "status",
         header: t("status"),
+        enableSorting: false,
 
         cell: ({ row }) => <TransactionStatusBadge status={row.original.status} />,
       },
@@ -57,6 +62,7 @@ export function useTransactionColumns() {
       {
         accessorKey: "accountId",
         header: t("account"),
+        enableSorting: false,
 
         cell: ({ row }) => <span dir="ltr">{row.original.accountId}</span>,
       },
@@ -64,6 +70,7 @@ export function useTransactionColumns() {
       {
         accessorKey: "categoryId",
         header: t("category"),
+        enableSorting: false,
 
         cell: ({ row }) => <span dir="ltr">{row.original.categoryId}</span>,
       },
@@ -71,6 +78,8 @@ export function useTransactionColumns() {
       {
         accessorKey: "occurredAt",
         header: t("date"),
+        enableSorting: true,
+        sortDescFirst: true,
 
         cell: ({ row }) => (
           <span className="whitespace-nowrap">
@@ -85,6 +94,9 @@ export function useTransactionColumns() {
       {
         accessorKey: "amount",
 
+        enableSorting: true,
+        sortDescFirst: true,
+
         header: () => <span className="block text-end">{t("amount")}</span>,
 
         cell: ({ row }) => (
@@ -92,7 +104,7 @@ export function useTransactionColumns() {
             <TransactionAmount
               amountMinor={row.original.amount.amountMinor}
               type={row.original.type}
-              status={"pending"}
+              status={"completed"}
             />
           </div>
         ),

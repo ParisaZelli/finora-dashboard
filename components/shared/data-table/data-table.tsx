@@ -11,9 +11,12 @@ import {
   type PaginationState,
   type RowSelectionState,
   type VisibilityState,
+  type SortingState,
 } from "@tanstack/react-table";
 
 import { useTranslations } from "next-intl";
+
+import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -52,6 +55,11 @@ interface DataTableProps<TData> {
 
   error?: string;
   onRetry?: () => void;
+
+  sorting?: SortingState;
+  onSortingChange?: OnChangeFn<SortingState>;
+
+  selectionScope?: string;
 }
 
 export function DataTable<TData>({
@@ -69,12 +77,22 @@ export function DataTable<TData>({
   isFetching = false,
   error,
   onRetry,
+  sorting = [],
+  onSortingChange,
+  selectionScope = "",
 }: DataTableProps<TData>) {
   "use no memo";
 
   const t = useTranslations("DataTable");
 
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+
+  const [previousScope, setPreviousScope] = useState(selectionScope);
+
+  if (previousScope !== selectionScope) {
+    setPreviousScope(selectionScope);
+    setRowSelection({});
+  }
 
   const [columnVisibility, setColumnVisibility] =
     useState<VisibilityState>(initialColumnVisibility);
@@ -133,7 +151,12 @@ export function DataTable<TData>({
     manualPagination: true,
     rowCount: totalRows,
 
-    enableSorting: false,
+    manualSorting: true,
+    enableSorting: Boolean(onSortingChange),
+    enableMultiSort: false,
+    enableSortingRemoval: false,
+
+    onSortingChange,
 
     enableRowSelection: enableRowSelection && !isSelectionDisabled,
 
@@ -141,6 +164,7 @@ export function DataTable<TData>({
       pagination,
       rowSelection,
       columnVisibility,
+      sorting,
     },
 
     onPaginationChange: (updater) => {
@@ -197,18 +221,57 @@ export function DataTable<TData>({
           <TableHeader className="bg-muted/50">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead
-                    key={header.id}
-                    colSpan={header.colSpan}
-                    scope="col"
-                    className="h-12 text-start"
-                  >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(header.column.columnDef.header, header.getContext())}
-                  </TableHead>
-                ))}
+                {headerGroup.headers.map((header) => {
+                  const sortDirection = header.column.getIsSorted();
+
+                  const canSort = header.column.getCanSort();
+
+                  const content = header.isPlaceholder
+                    ? null
+                    : flexRender(header.column.columnDef.header, header.getContext());
+
+                  return (
+                    <TableHead
+                      key={header.id}
+                      colSpan={header.colSpan}
+                      scope="col"
+                      className="h-12 text-start"
+                      aria-sort={
+                        sortDirection === "asc"
+                          ? "ascending"
+                          : sortDirection === "desc"
+                            ? "descending"
+                            : undefined
+                      }
+                    >
+                      {!header.isPlaceholder && canSort ? (
+                        <button
+                          type="button"
+                          className="flex w-full items-center gap-2 rounded-sm font-medium focus-visible:outline-2 focus-visible:outline-ring"
+                          onClick={header.column.getToggleSortingHandler()}
+                        >
+                          <span className="flex-1 text-start">{content}</span>
+
+                          {sortDirection === "asc" ? (
+                            <ArrowUp className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                          ) : sortDirection === "desc" ? (
+                            <ArrowDown
+                              className="size-4 shrink-0 text-primary"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <ChevronsUpDown
+                              className="size-4 shrink-0 text-muted-foreground"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </button>
+                      ) : (
+                        content
+                      )}
+                    </TableHead>
+                  );
+                })}
               </TableRow>
             ))}
           </TableHeader>
