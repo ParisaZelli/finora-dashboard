@@ -3,6 +3,7 @@ import "server-only";
 import type { ZodType } from "zod";
 
 import type { TransactionWriteResult } from "../repositories/transaction.repository";
+import { MAX_TRANSACTION_JSON_BYTES, readLimitedJson } from "./read-limited-json";
 
 const noStoreHeaders = {
   "Cache-Control": "private, no-store",
@@ -34,6 +35,7 @@ type BodyResult<T> =
 export async function readTransactionWriteBody<T>(
   request: Request,
   schema: ZodType<T>,
+  maxBytes = MAX_TRANSACTION_JSON_BYTES,
 ): Promise<BodyResult<T>> {
   const origin = request.headers.get("origin");
 
@@ -53,18 +55,30 @@ export async function readTransactionWriteBody<T>(
     };
   }
 
-  let body: unknown;
+  const body = await readLimitedJson(request, maxBytes);
 
-  try {
-    body = await request.json();
-  } catch {
+  if (!body.ok) {
     return {
       ok: false,
-      response: errorResponse("INVALID_JSON", "Invalid JSON request.", 400),
+      response: Response.json(
+        {
+          code: body.code,
+          message:
+            body.code === "PAYLOAD_TOO_LARGE"
+              ? "Request payload is too large."
+              : "Invalid JSON request body.",
+        },
+        {
+          status: body.code === "PAYLOAD_TOO_LARGE" ? 413 : 400,
+          headers: {
+            "Cache-Control": "private, no-store",
+          },
+        },
+      ),
     };
   }
 
-  const result = schema.safeParse(body);
+  const result = schema.safeParse(body.data);
 
   if (!result.success) {
     return {

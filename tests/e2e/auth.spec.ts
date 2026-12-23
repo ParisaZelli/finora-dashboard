@@ -22,6 +22,17 @@ async function loginAs(page: Page, role: DemoRole) {
   ).toBeVisible();
 }
 
+const exportPayload = {
+  mode: "filtered",
+  query: {
+    page: 1,
+    pageSize: 10,
+    status: "all",
+  },
+} as const;
+
+// Authentication tests
+
 test.describe("Authentication", () => {
   test("redirects unauthenticated users to login", async ({ page }) => {
     await page.goto("/en/dashboard");
@@ -54,7 +65,9 @@ test.describe("Authentication", () => {
   test("hides restricted navigation from viewers", async ({ page }) => {
     await loginAs(page, "viewer");
 
-    const navigation = page.getByRole("navigation", { name: "Main navigation" });
+    const navigation = page.getByRole("navigation", {
+      name: "Main navigation",
+    });
 
     await expect(
       navigation.getByRole("link", {
@@ -123,5 +136,149 @@ test.describe("Authentication", () => {
     await page.goto("/en/dashboard");
 
     await expect(page).toHaveURL(/\/en\/login\/?$/);
+  });
+});
+
+// Transaction RBAC tests
+
+test.describe("Transaction Permissions", () => {
+  test("allows viewers to read transactions", async ({ page }) => {
+    await loginAs(page, "viewer");
+
+    const response = await page.request.get("/api/transactions");
+
+    expect(response.status()).toBe(200);
+  });
+
+  test("prevents viewers from creating transactions", async ({ page }) => {
+    await loginAs(page, "viewer");
+
+    const response = await page.request.post("/api/transactions", {
+      headers: {
+        Origin: new URL(page.url()).origin,
+      },
+      data: {},
+    });
+
+    expect(response.status()).toBe(403);
+  });
+
+  test("prevents viewers from editing transactions", async ({ page }) => {
+    await loginAs(page, "viewer");
+
+    const response = await page.request.patch("/api/transactions/TXN-1001", {
+      headers: {
+        Origin: new URL(page.url()).origin,
+      },
+      data: {},
+    });
+
+    expect(response.status()).toBe(403);
+  });
+
+  test("prevents viewers from changing transaction status", async ({ page }) => {
+    await loginAs(page, "viewer");
+
+    const response = await page.request.patch("/api/transactions/TXN-1001/status", {
+      headers: {
+        Origin: new URL(page.url()).origin,
+      },
+      data: {},
+    });
+
+    expect(response.status()).toBe(403);
+  });
+
+  test("prevents viewers from exporting transactions", async ({ page }) => {
+    await loginAs(page, "viewer");
+
+    const response = await page.request.post("/api/transactions/export", {
+      headers: {
+        Origin: new URL(page.url()).origin,
+      },
+      data: exportPayload,
+    });
+
+    expect(response.status()).toBe(403);
+  });
+
+  test("prevents viewers from importing transactions", async ({ page }) => {
+    await loginAs(page, "viewer");
+
+    const response = await page.request.post("/api/transactions/import", {
+      headers: {
+        Origin: new URL(page.url()).origin,
+      },
+      data: {
+        csv: "test",
+      },
+    });
+
+    expect(response.status()).toBe(403);
+  });
+
+  test("allows administrators to export transactions", async ({ page }) => {
+    await loginAs(page, "admin");
+
+    const response = await page.request.post("/api/transactions/export", {
+      headers: {
+        Origin: new URL(page.url()).origin,
+      },
+      data: exportPayload,
+    });
+
+    expect(response.status()).toBe(200);
+
+    expect(response.headers()["content-type"]).toContain("text/csv");
+
+    expect(response.headers()["content-disposition"]).toContain("attachment");
+
+    const csv = await response.text();
+
+    expect(csv).toContain("referenceNumber");
+    expect(csv).toContain("amount");
+  });
+
+  test("allows operators to export transactions", async ({ page }) => {
+    await loginAs(page, "operator");
+
+    const response = await page.request.post("/api/transactions/export", {
+      headers: {
+        Origin: new URL(page.url()).origin,
+      },
+      data: exportPayload,
+    });
+
+    expect(response.status()).toBe(200);
+
+    expect(response.headers()["content-type"]).toContain("text/csv");
+  });
+
+  test("prevents operators from importing transactions", async ({ page }) => {
+    await loginAs(page, "operator");
+
+    const response = await page.request.post("/api/transactions/import", {
+      headers: {
+        Origin: new URL(page.url()).origin,
+      },
+      data: {
+        csv: "test",
+      },
+    });
+
+    expect(response.status()).toBe(403);
+  });
+
+  test("prevents operators from changing transaction status", async ({ page }) => {
+    await loginAs(page, "operator");
+
+    const response = await page.request.patch("/api/transactions/TXN-1001/status", {
+      headers: {
+        Origin: new URL(page.url()).origin,
+      },
+      data: {},
+    });
+
+    expect(response.status()).toBe(403);
   });
 });

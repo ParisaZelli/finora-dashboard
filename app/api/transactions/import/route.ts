@@ -11,6 +11,8 @@ import {
   importTransactionBatch,
 } from "@/server/repositories/transaction.repository";
 
+import { MAX_CSV_JSON_BYTES } from "@/server/transactions/read-limited-json";
+
 import { readTransactionWriteBody } from "@/server/transactions/transaction-write-response";
 
 const headers = {
@@ -24,7 +26,7 @@ export async function POST(request: Request) {
     return accessError;
   }
 
-  const body = await readTransactionWriteBody(request, transactionImportSchema);
+  const body = await readTransactionWriteBody(request, transactionImportSchema, MAX_CSV_JSON_BYTES);
 
   if (!body.ok) {
     return body.response;

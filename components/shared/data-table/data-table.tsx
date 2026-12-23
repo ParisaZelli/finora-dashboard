@@ -144,6 +144,7 @@ export function DataTable<TData>({
     ];
   }, [columns, enableRowSelection, t]);
 
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table v8 uses mutable state; this component opts out of React Compiler.
   const table = useReactTable({
     data,
     columns: tableColumns,
