@@ -16,6 +16,20 @@ import type {
 
 import { filterAndSortTransactions } from "@/features/transactions/utils/query-transactions";
 
+import type {
+  ChangeTransactionStatusInput,
+  TransactionDetails,
+} from "@/features/transactions/schemas/transaction-details.schema";
+
+import { canTransitionStatus } from "@/features/transactions/utils/transaction-status-rules";
+
+import {
+  getTransactionHistory,
+  recordTransactionCreated,
+  recordTransactionEdited,
+  recordTransactionStatusChanged,
+} from "@/server/transactions/transaction-history";
+
 export const DEMO_AS_OF = "2026-12-10";
 
 const statuses: TransactionStatus[] = ["completed", "pending", "failed", "reversed"];
@@ -100,7 +114,7 @@ export type TransactionWriteResult =
     }
   | {
       ok: false;
-      code: "INVALID_REFERENCE" | "NOT_FOUND" | "NOT_EDITABLE" | "CONFLICT";
+      code: "INVALID_REFERENCE" | "NOT_FOUND" | "NOT_EDITABLE" | "CONFLICT" | "INVALID_TRANSITION";
     };
 
 function hasValidReferences(
@@ -148,6 +162,7 @@ export function createTransaction(input: CreateTransactionInput): TransactionWri
   });
 
   rows.push(transaction);
+  recordTransactionCreated(transaction);
 
   return {
     ok: true,
@@ -204,6 +219,70 @@ export function updateTransaction(
   });
 
   rows[index] = updatedTransaction;
+
+  recordTransactionEdited(current, updatedTransaction);
+
+  return {
+    ok: true,
+    data: updatedTransaction,
+  };
+}
+
+export function getTransactionDetails(id: string): TransactionDetails | undefined {
+  const transaction = getAllTransactions().find((item) => item.id === id);
+
+  if (!transaction) {
+    return undefined;
+  }
+
+  return {
+    transaction,
+    history: getTransactionHistory(transaction),
+  };
+}
+
+export function changeTransactionStatus(
+  id: string,
+  input: ChangeTransactionStatusInput,
+): TransactionWriteResult {
+  const rows = getTransactionStore();
+
+  const index = rows.findIndex((item) => item.id === id);
+
+  const current = rows[index];
+
+  if (!current) {
+    return {
+      ok: false,
+      code: "NOT_FOUND",
+    };
+  }
+
+  if (current.updatedAt !== input.expectedUpdatedAt) {
+    return {
+      ok: false,
+      code: "CONFLICT",
+    };
+  }
+
+  if (!canTransitionStatus(current.status, input.status)) {
+    return {
+      ok: false,
+      code: "INVALID_TRANSITION",
+    };
+  }
+
+  const updatedAt = new Date(Math.max(Date.now(), Date.parse(current.updatedAt) + 1)).toISOString();
+
+  const updatedTransaction = transactionSchema.parse({
+    ...current,
+    status: input.status,
+    updatedAt,
+  });
+
+  rows[index] = updatedTransaction;
+
+  recordTransactionStatusChanged(current, updatedTransaction);
 
   return {
     ok: true,

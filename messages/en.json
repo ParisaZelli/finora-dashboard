@@ -226,7 +226,8 @@
     "loadError": "Unable to load transactions.",
     "newTransaction": "New transaction",
     "actions": "Actions",
-    "edit": "Edit transaction"
+    "edit": "Edit transaction",
+    "viewDetails": "View transaction details"
   },
 
   "TransactionFilters": {
@@ -283,5 +284,42 @@
     "saveError": "Unable to save the transaction. Check the transaction list before retrying.",
     "conflict": "This transaction has changed. Close the form, refresh the list and try again.",
     "notEditable": "This transaction can no longer be edited."
+  },
+  "TransactionDetails": {
+    "title": "Transaction details",
+    "back": "Back to transactions",
+    "demoNotice": "Synthetic financial information — demo workspace",
+    "amount": "Transaction amount (USD)",
+    "income": "Income",
+    "expense": "Expense",
+    "information": "Transaction information",
+    "reference": "Reference number",
+    "account": "Account",
+    "category": "Category",
+    "date": "Transaction date (UTC)",
+    "createdAt": "Created at (UTC)",
+    "updatedAt": "Last updated (UTC)",
+    "description": "Description",
+    "activityHistory": "Activity history",
+    "historyNotice": "Recorded demo events. Not a permanent audit log.",
+    "eventSnapshot": "Initial demo status",
+    "eventCreated": "Transaction created",
+    "eventEdited": "Transaction updated",
+    "eventStatusChanged": "Status changed",
+    "unknownEventTime": "Event time was not recorded.",
+    "edit": "Edit transaction",
+    "markCompleted": "Mark as completed",
+    "markFailed": "Mark as failed",
+    "markReversed": "Mark as reversed",
+    "confirmTitle": "Confirm status change",
+    "confirmDescription": "{action} — {reference}. Are you sure? This affects demo data only.",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "statusSuccess": "Transaction status updated successfully.",
+    "statusError": "Unable to update transaction status.",
+    "invalidTransition": "This status transition is not allowed.",
+    "conflict": "The transaction has changed. Please review its latest status.",
+    "loadError": "Unable to refresh transaction details. Actions are disabled until the data is refreshed.",
+    "retry": "Try again"
   }
 }

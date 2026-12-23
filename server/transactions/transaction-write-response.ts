@@ -102,5 +102,8 @@ export function transactionWriteResponse(
 
     case "CONFLICT":
       return errorResponse(result.code, "The transaction has been modified.", 409);
+
+    case "INVALID_TRANSITION":
+      return errorResponse(result.code, "This status transition is not allowed.", 409);
   }
 }

@@ -11,6 +11,11 @@ import type {
   UpdateTransactionInput,
 } from "../schemas/transaction-write.schema";
 
+import {
+  transactionDetailsSchema,
+  type ChangeTransactionStatusInput,
+} from "../schemas/transaction-details.schema";
+
 export const transactionApi = {
   getList(params: TransactionQuery, signal?: AbortSignal) {
     const searchParams = new URLSearchParams();
@@ -27,6 +32,18 @@ export const transactionApi = {
       { signal },
     );
   },
+
+  getDetails: (id: string, signal?: AbortSignal) =>
+    fetchJson(`/api/transactions/${encodeURIComponent(id)}`, transactionDetailsSchema, { signal }),
+
+  changeStatus: (id: string, payload: ChangeTransactionStatusInput) =>
+    fetchJson(`/api/transactions/${encodeURIComponent(id)}/status`, transactionSchema, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    }),
 
   create: (payload: CreateTransactionInput) =>
     fetchJson("/api/transactions", transactionSchema, {

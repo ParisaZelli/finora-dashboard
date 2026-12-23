@@ -6,6 +6,7 @@ export const PERMISSIONS = {
   TRANSACTION_VIEW: "transaction:view",
   TRANSACTION_CREATE: "transaction:create",
   TRANSACTION_EDIT: "transaction:edit",
+  TRANSACTION_CHANGE_STATUS: "transaction:change-status",
 
   ACCOUNT_VIEW: "account:view",
 

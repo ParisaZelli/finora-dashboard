@@ -4,7 +4,7 @@ import { useMemo } from "react";
 
 import type { ColumnDef } from "@tanstack/react-table";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useTranslations, useLocale } from "next-intl";
 
 import type { Transaction } from "../types/transaction.types";
 
@@ -15,27 +15,57 @@ import { Pencil } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+
 export function useTransactionColumns(
   canEdit: boolean,
   onEdit: (transaction: Transaction) => void,
 ) {
   const t = useTranslations("TransactionsTable");
   const format = useFormatter();
+  const locale = useLocale();
+
+  const searchParams = useSearchParams();
+
+  const listQuery = searchParams.toString();
 
   return useMemo<ColumnDef<Transaction>[]>(
     () => [
       {
         accessorKey: "referenceNumber",
+
         header: t("reference"),
+
         enableHiding: false,
         enableSorting: true,
         sortDescFirst: false,
 
-        cell: ({ row }) => (
-          <span dir="ltr" className="font-medium tabular-nums">
-            {row.original.referenceNumber}
-          </span>
-        ),
+        cell: ({ row }) => {
+          const params = new URLSearchParams();
+
+          if (listQuery) {
+            params.set("list", listQuery);
+          }
+
+          const query = params.toString();
+
+          const path = `/${locale}/transactions/${encodeURIComponent(row.original.id)}`;
+
+          const href = query ? `${path}?${query}` : path;
+
+          return (
+            <Link
+              href={href}
+              prefetch={false}
+              dir="ltr"
+              className="font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+              aria-label={`${t("viewDetails")} ${row.original.referenceNumber}`}
+            >
+              {row.original.referenceNumber}
+            </Link>
+          );
+        },
       },
 
       {
@@ -143,6 +173,6 @@ export function useTransactionColumns(
           ]
         : []),
     ],
-    [t, format, canEdit, onEdit],
+    [t, format, canEdit, onEdit, locale, listQuery],
   );
 }
