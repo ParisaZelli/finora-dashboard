@@ -21,6 +21,7 @@ import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { ReactNode } from "react";
 
 import {
   Table,
@@ -38,6 +39,7 @@ interface DataTableProps<TData> {
   columns: ColumnDef<TData>[];
   data: TData[];
   tableLabel: string;
+  renderToolbarActions?: (selectedRows: TData[]) => ReactNode;
 
   getRowId: (row: TData) => string;
 
@@ -77,6 +79,7 @@ export function DataTable<TData>({
   isFetching = false,
   error,
   onRetry,
+  renderToolbarActions,
   sorting = [],
   onSortingChange,
   selectionScope = "",
@@ -180,6 +183,10 @@ export function DataTable<TData>({
 
   const selectedCount = table.getSelectedRowModel().rows.length;
 
+  const selectedRows = isSelectionDisabled
+    ? []
+    : table.getSelectedRowModel().rows.map((row) => row.original);
+
   const visibilityColumns = table
     .getAllLeafColumns()
     .filter((column) => column.getCanHide())
@@ -207,7 +214,11 @@ export function DataTable<TData>({
               : t("totalRows", { count: totalRows })}
         </p>
 
-        <DataTableColumnVisibility columns={visibilityColumns} />
+        <div className="flex flex-wrap items-center gap-2">
+          {renderToolbarActions?.(selectedRows)}
+
+          <DataTableColumnVisibility columns={visibilityColumns} />
+        </div>
       </div>
 
       {/* Table */}

@@ -25,11 +25,15 @@ import { Button } from "@/components/ui/button";
 
 import { TransactionFormDialog } from "./transaction-form-dialog";
 
+import { TransactionCsvActions } from "./transaction-csv-actions";
+
 interface TransactionsViewProps {
   filterOptions: TransactionFilterOptions;
 
   canCreate: boolean;
   canEdit: boolean;
+  canExport: boolean;
+  canImport: boolean;
 }
 
 type TransactionDialogState =
@@ -44,7 +48,13 @@ type TransactionDialogState =
 
 const EMPTY_TRANSACTIONS: Transaction[] = [];
 
-export function TransactionsView({ filterOptions, canCreate, canEdit }: TransactionsViewProps) {
+export function TransactionsView({
+  filterOptions,
+  canCreate,
+  canEdit,
+  canExport,
+  canImport,
+}: TransactionsViewProps) {
   const t = useTranslations("TransactionsTable");
 
   const filterT = useTranslations("TransactionFilters");
@@ -210,6 +220,21 @@ export function TransactionsView({ filterOptions, canCreate, canEdit }: Transact
         pagination={pagination}
         onPaginationChange={handlePaginationChange}
         totalRows={data?.meta.totalItems ?? 0}
+
+        renderToolbarActions={(selectedRows) => (
+          <TransactionCsvActions
+            query={query}
+
+            selectedIds={selectedRows.map((transaction) => transaction.id)}
+
+            options={filterOptions}
+
+            canExport={canExport}
+            canImport={canImport}
+
+            disabled={isPending || isFetching || isPlaceholderData || isError}
+          />
+        )}
 
         sorting={sorting}
         onSortingChange={handleSortingChange}

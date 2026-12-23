@@ -1,31 +1,24 @@
-import type { Metadata } from "next";
-
-import { getTranslations } from "next-intl/server";
-
-import { PERMISSIONS } from "@/lib/auth/permissions";
-import { apiPermissionError, requirePageUser } from "@/lib/auth/guards";
 import { Suspense } from "react";
-import { TransactionsView } from "@/features/transactions/components/transactions-view";
+
 import { Skeleton } from "@/components/ui/skeleton";
+
+import { TransactionsView } from "@/features/transactions/components/transactions-view";
+
+import { apiPermissionError, requirePageUser } from "@/lib/auth/guards";
+import { PERMISSIONS } from "@/lib/auth/permissions";
+
 import { getAllTransactions } from "@/server/repositories/transaction.repository";
-
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Pages.transactions");
-
-  return {
-    title: t("title"),
-    description: t("description"),
-  };
-}
 
 async function AuthorizedTransactions() {
   await requirePageUser(PERMISSIONS.TRANSACTION_VIEW);
 
-  const [createAccessError, editAccessError] = await Promise.all([
-    apiPermissionError(PERMISSIONS.TRANSACTION_CREATE),
-
-    apiPermissionError(PERMISSIONS.TRANSACTION_EDIT),
-  ]);
+  const [createAccessError, editAccessError, exportAccessError, importAccessError] =
+    await Promise.all([
+      apiPermissionError(PERMISSIONS.TRANSACTION_CREATE),
+      apiPermissionError(PERMISSIONS.TRANSACTION_EDIT),
+      apiPermissionError(PERMISSIONS.TRANSACTION_EXPORT),
+      apiPermissionError(PERMISSIONS.TRANSACTION_IMPORT),
+    ]);
 
   const transactions = getAllTransactions();
 
@@ -40,6 +33,8 @@ async function AuthorizedTransactions() {
       filterOptions={filterOptions}
       canCreate={!createAccessError}
       canEdit={!editAccessError}
+      canExport={!exportAccessError}
+      canImport={!importAccessError}
     />
   );
 }

@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-
 import { notFound } from "next/navigation";
 
 import { Skeleton } from "@/components/ui/skeleton";
@@ -7,7 +6,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { TransactionDetailsView } from "@/features/transactions/components/transaction-details-view";
 
 import { apiPermissionError, requirePageUser } from "@/lib/auth/guards";
-
 import { PERMISSIONS } from "@/lib/auth/permissions";
 
 import {
@@ -35,7 +33,6 @@ async function AuthorizedTransactionDetails({ params }: PageProps) {
 
   const [editError, statusError] = await Promise.all([
     apiPermissionError(PERMISSIONS.TRANSACTION_EDIT),
-
     apiPermissionError(PERMISSIONS.TRANSACTION_CHANGE_STATUS),
   ]);
 
@@ -50,9 +47,9 @@ async function AuthorizedTransactionDetails({ params }: PageProps) {
   return (
     <TransactionDetailsView
       initialData={details}
+      filterOptions={filterOptions}
       canEdit={!editError}
       canChangeStatus={!statusError}
-      filterOptions={filterOptions}
     />
   );
 }

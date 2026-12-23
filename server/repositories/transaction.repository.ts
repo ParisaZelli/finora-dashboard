@@ -23,6 +23,8 @@ import type {
 
 import { canTransitionStatus } from "@/features/transactions/utils/transaction-status-rules";
 
+import { createHash } from "node:crypto";
+
 import {
   getTransactionHistory,
   recordTransactionCreated,
@@ -36,6 +38,8 @@ const statuses: TransactionStatus[] = ["completed", "pending", "failed", "revers
 
 const demoGlobal = globalThis as typeof globalThis & {
   __finoraTransactions?: Transaction[];
+
+  __finoraCsvImports?: Map<string, number>;
 };
 
 function getTransactionStore(): Transaction[] {
@@ -130,39 +134,20 @@ function hasValidReferences(
 }
 
 export function createTransaction(input: CreateTransactionInput): TransactionWriteResult {
-  const rows = getTransactionStore();
+  const result = insertTransactions([input]);
 
-  if (!hasValidReferences(rows, input.accountId, input.categoryId)) {
+  if (!result.ok) {
     return {
       ok: false,
       code: "INVALID_REFERENCE",
     };
   }
 
-  const nextReference =
-    rows.reduce((maximum, row) => {
-      const sequence = Number(row.referenceNumber.replace("REF-", ""));
+  const transaction = result.data[0];
 
-      return Number.isSafeInteger(sequence) ? Math.max(maximum, sequence) : maximum;
-    }, 10000) + 1;
-
-  const now = new Date().toISOString();
-
-  const transaction = transactionSchema.parse({
-    ...input,
-
-    id: `TXN-${nextReference - 9000}`,
-
-    referenceNumber: `REF-${nextReference}`,
-
-    status: "pending",
-
-    createdAt: now,
-    updatedAt: now,
-  });
-
-  rows.push(transaction);
-  recordTransactionCreated(transaction);
+  if (!transaction) {
+    throw new Error("Transaction creation returned no record.");
+  }
 
   return {
     ok: true,
@@ -287,5 +272,106 @@ export function changeTransactionStatus(
   return {
     ok: true,
     data: updatedTransaction,
+  };
+}
+
+function insertTransactions(inputs: readonly CreateTransactionInput[]):
+  | {
+      ok: true;
+      data: Transaction[];
+    }
+  | {
+      ok: false;
+      invalidIndex: number;
+    } {
+  const rows = getTransactionStore();
+
+  const invalidIndex = inputs.findIndex(
+    (input) => !hasValidReferences(rows, input.accountId, input.categoryId),
+  );
+
+  if (invalidIndex !== -1) {
+    return {
+      ok: false,
+      invalidIndex,
+    };
+  }
+
+  const firstSequence =
+    rows.reduce((maximum, row) => {
+      const sequence = Number(row.referenceNumber.replace("REF-", ""));
+
+      return Number.isSafeInteger(sequence) ? Math.max(maximum, sequence) : maximum;
+    }, 10000) + 1;
+
+  const now = new Date().toISOString();
+
+  const prepared = inputs.map((input, index) => {
+    const sequence = firstSequence + index;
+
+    return transactionSchema.parse({
+      ...input,
+
+      id: `TXN-${sequence - 9000}`,
+
+      referenceNumber: `REF-${sequence}`,
+
+      status: "pending",
+
+      createdAt: now,
+      updatedAt: now,
+    });
+  });
+
+  // All records are validated before inserting.
+  rows.push(...prepared);
+
+  prepared.forEach(recordTransactionCreated);
+
+  return {
+    ok: true,
+    data: prepared,
+  };
+}
+
+export function importTransactionBatch(
+  csv: string,
+  inputs: readonly CreateTransactionInput[],
+):
+  | {
+      ok: true;
+      imported: number;
+      alreadyImported: boolean;
+    }
+  | {
+      ok: false;
+      invalidIndex: number;
+    } {
+  const imports = (demoGlobal.__finoraCsvImports ??= new Map());
+
+  const fingerprint = createHash("sha256").update(csv, "utf8").digest("hex");
+
+  const previous = imports.get(fingerprint);
+
+  if (previous !== undefined) {
+    return {
+      ok: true,
+      imported: previous,
+      alreadyImported: true,
+    };
+  }
+
+  const result = insertTransactions(inputs);
+
+  if (!result.ok) {
+    return result;
+  }
+
+  imports.set(fingerprint, result.data.length);
+
+  return {
+    ok: true,
+    imported: result.data.length,
+    alreadyImported: false,
   };
 }
