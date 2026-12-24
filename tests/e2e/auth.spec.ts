@@ -1,5 +1,10 @@
 import { test, expect, type Page } from "@playwright/test";
 
+import {
+  accountListResponseSchema,
+  accountWithBalanceSchema,
+} from "@/features/accounts/schemas/account.schema";
+
 type DemoRole = "admin" | "operator" | "viewer";
 
 async function loginAs(page: Page, role: DemoRole) {
@@ -297,5 +302,69 @@ test.describe("Transaction Permissions", () => {
     });
 
     expect(response.status()).toBe(403);
+  });
+});
+
+test.describe("Accounts API", () => {
+  test("rejects unauthenticated account requests", async ({ request }) => {
+    const response = await request.get("/api/accounts");
+
+    expect(response.status()).toBe(401);
+  });
+
+  for (const role of ["admin", "operator", "viewer"] as const) {
+    test(`allows ${role} to view accounts`, async ({ page }) => {
+      await loginAs(page, role);
+
+      const response = await page.request.get("/api/accounts?page=1&pageSize=2");
+
+      expect(response.status()).toBe(200);
+
+      const result = accountListResponseSchema.parse(await response.json());
+
+      expect(result.data).toHaveLength(2);
+      expect(result.meta.totalItems).toBe(5);
+      expect(result.meta.totalPages).toBe(3);
+
+      expect(response.headers()["cache-control"]).toContain("no-store");
+    });
+  }
+
+  test("returns account details", async ({ page }) => {
+    await loginAs(page, "admin");
+
+    const response = await page.request.get("/api/accounts/ACC-1");
+
+    expect(response.status()).toBe(200);
+
+    const account = accountWithBalanceSchema.parse(await response.json());
+
+    expect(account.id).toBe("ACC-1");
+    expect(account.name).toBe("Operating Account");
+    expect(account.currency).toBe("USD");
+  });
+
+  test("returns 404 for an unknown account", async ({ page }) => {
+    await loginAs(page, "admin");
+
+    const response = await page.request.get("/api/accounts/ACC-9999");
+
+    expect(response.status()).toBe(404);
+
+    expect(await response.json()).toMatchObject({
+      code: "NOT_FOUND",
+    });
+  });
+
+  test("rejects invalid account query parameters", async ({ page }) => {
+    await loginAs(page, "admin");
+
+    const response = await page.request.get("/api/accounts?page=0");
+
+    expect(response.status()).toBe(400);
+
+    expect(await response.json()).toMatchObject({
+      code: "VALIDATION_ERROR",
+    });
   });
 });
