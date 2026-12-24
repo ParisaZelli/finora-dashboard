@@ -54,22 +54,26 @@ export function AppHeader({ collapsed, onToggleSidebar, user }: AppHeaderProps) 
 
         <ThemeSwitcher />
 
-        <div className="hidden h-8 w-px bg-border md:block" />
+        <div aria-hidden="true" className="hidden h-8 w-px bg-border md:block" />
 
         <Link
           href="/profile"
-          aria-label={t("profile")}
           className="flex items-center gap-3 rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <div className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-            <UserRound className="size-4" aria-hidden="true" />
+          <div
+            aria-hidden="true"
+            className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground"
+          >
+            <UserRound className="size-4" />
           </div>
 
-          <div className="hidden text-start md:block">
+          <div className="sr-only text-start md:not-sr-only md:block">
             <p className="text-sm font-medium">{user.name}</p>
 
             <p className="text-xs text-muted-foreground">{tAuth(`roles.${user.role}`)}</p>
           </div>
+
+          <span className="sr-only">{t("profile")}</span>
         </Link>
 
         <LogoutButton />

@@ -326,17 +326,29 @@ test.describe("Financial Dashboard", () => {
 
         await page.goto(`/${locale}/dashboard`);
 
-        await expect(page.getByTestId("dashboard-balance")).toBeVisible();
+        const main = page.getByRole("main");
 
-        await expect(page.locator("html")).toHaveAttribute("lang", locale);
+        await expect(main).toHaveCount(1);
 
-        await expect(page.locator("html")).toHaveAttribute("dir", locale === "fa" ? "rtl" : "ltr");
+        const balance = main.getByTestId("dashboard-balance");
 
-        await expect(page.locator("html")).toHaveClass(new RegExp(`(^|\\s)${theme}(\\s|$)`));
+        await expect(balance).toHaveCount(1);
+        await expect(balance).toBeVisible();
 
-        await expect(
-          page.getByTestId("dashboard-cash-flow-chart").locator("svg.recharts-surface").first(),
-        ).toBeVisible();
+        const html = page.locator("html");
+
+        await expect(html).toHaveAttribute("lang", locale);
+
+        await expect(html).toHaveAttribute("dir", locale === "fa" ? "rtl" : "ltr");
+
+        await expect(html).toHaveClass(new RegExp(`(^|\\s)${theme}(\\s|$)`));
+
+        const cashFlowChart = main.getByTestId("dashboard-cash-flow-chart");
+
+        await expect(cashFlowChart).toHaveCount(1);
+        await expect(cashFlowChart).toBeVisible();
+
+        await expect(cashFlowChart.locator("svg.recharts-surface").first()).toBeVisible();
 
         const results = await new AxeBuilder({
           page,

@@ -3,6 +3,7 @@ import "server-only";
 import type { ZodType } from "zod";
 
 import type { TransactionWriteResult } from "../repositories/transaction.repository";
+
 import { MAX_TRANSACTION_JSON_BYTES, readLimitedJson } from "./read-limited-json";
 
 const noStoreHeaders = {
@@ -22,6 +23,26 @@ function errorResponse(code: string, message: string, status: number): Response 
   );
 }
 
+function getConfiguredOrigin(): string | null {
+  const configuredUrl = process.env.AUTH_URL;
+
+  if (!configuredUrl) {
+    return null;
+  }
+
+  try {
+    const url = new URL(configuredUrl);
+
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
+      return null;
+    }
+
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
 type BodyResult<T> =
   | {
       ok: true;
@@ -39,7 +60,22 @@ export async function readTransactionWriteBody<T>(
 ): Promise<BodyResult<T>> {
   const origin = request.headers.get("origin");
 
-  if (origin !== new URL(request.url).origin) {
+  const expectedOrigin = getConfiguredOrigin();
+
+  if (!expectedOrigin) {
+    console.error("[Finora] AUTH_URL is missing or invalid.");
+
+    return {
+      ok: false,
+      response: errorResponse(
+        "SERVER_CONFIGURATION_ERROR",
+        "Server configuration is invalid.",
+        500,
+      ),
+    };
+  }
+
+  if (origin !== expectedOrigin) {
     return {
       ok: false,
       response: errorResponse("INVALID_ORIGIN", "Request origin is not allowed.", 403),
@@ -60,20 +96,12 @@ export async function readTransactionWriteBody<T>(
   if (!body.ok) {
     return {
       ok: false,
-      response: Response.json(
-        {
-          code: body.code,
-          message:
-            body.code === "PAYLOAD_TOO_LARGE"
-              ? "Request payload is too large."
-              : "Invalid JSON request body.",
-        },
-        {
-          status: body.code === "PAYLOAD_TOO_LARGE" ? 413 : 400,
-          headers: {
-            "Cache-Control": "private, no-store",
-          },
-        },
+      response: errorResponse(
+        body.code,
+        body.code === "PAYLOAD_TOO_LARGE"
+          ? "Request payload is too large."
+          : "Invalid JSON request body.",
+        body.code === "PAYLOAD_TOO_LARGE" ? 413 : 400,
       ),
     };
   }

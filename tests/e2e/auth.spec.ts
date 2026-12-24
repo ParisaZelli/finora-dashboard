@@ -43,7 +43,7 @@ test.describe("Authentication", () => {
   test("allows administrators to sign in", async ({ page }) => {
     await loginAs(page, "admin");
 
-    await expect(page.getByText("Alex Morgan")).toBeVisible();
+    await expect(page.getByText("Parisa Zelli", { exact: true })).toBeVisible();
   });
 
   test("allows administrators to access reconciliation", async ({ page }) => {
@@ -114,7 +114,7 @@ test.describe("Authentication", () => {
 
     const response = await page.request.get("/api/reconciliation");
 
-    expect(response.status()).toBe(200);
+    expect(response.status(), response.ok() ? undefined : await response.text()).toBe(200);
   });
 
   test("signs users out and removes access", async ({ page }) => {
@@ -252,6 +252,23 @@ test.describe("Transaction Permissions", () => {
     expect(response.status()).toBe(200);
 
     expect(response.headers()["content-type"]).toContain("text/csv");
+  });
+
+  test("rejects CSV export from an untrusted origin", async ({ page }) => {
+    await loginAs(page, "admin");
+
+    const response = await page.request.post("/api/transactions/export", {
+      headers: {
+        Origin: "https://untrusted.example",
+      },
+      data: exportPayload,
+    });
+
+    expect(response.status()).toBe(403);
+
+    expect(await response.json()).toMatchObject({
+      code: "INVALID_ORIGIN",
+    });
   });
 
   test("prevents operators from importing transactions", async ({ page }) => {
