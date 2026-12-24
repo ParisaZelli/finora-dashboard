@@ -12,6 +12,10 @@ export const transactionKeys = {
   lists: () => [...transactionKeys.all, "list"] as const,
 
   list: (params: TransactionQuery) => [...transactionKeys.lists(), params] as const,
+
+  details: () => [...transactionKeys.all, "detail"] as const,
+
+  detail: (id: string) => [...transactionKeys.details(), id] as const,
 };
 
 export function useTransactions(params: TransactionQuery) {

@@ -6,6 +6,9 @@ export const PERMISSIONS = {
   TRANSACTION_VIEW: "transaction:view",
   TRANSACTION_CREATE: "transaction:create",
   TRANSACTION_EDIT: "transaction:edit",
+  TRANSACTION_CHANGE_STATUS: "transaction:change-status",
+  TRANSACTION_EXPORT: "transaction:export",
+  TRANSACTION_IMPORT: "transaction:import",
 
   ACCOUNT_VIEW: "account:view",
 
@@ -41,6 +44,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
 
     PERMISSIONS.TRANSACTION_CREATE,
     PERMISSIONS.TRANSACTION_EDIT,
+    PERMISSIONS.TRANSACTION_EXPORT,
 
     PERMISSIONS.RECONCILIATION_VIEW,
     PERMISSIONS.RECONCILIATION_REVIEW,

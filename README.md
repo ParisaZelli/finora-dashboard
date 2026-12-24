@@ -82,3 +82,47 @@ interactive analytics, reusable transaction components,
 and bilingual RTL/LTR support.
 
 [Read the dashboard architecture documentation](docs/dashboard.md)
+
+## Transaction Management
+
+An enterprise-oriented transaction management module
+built with Next.js, TypeScript, and TanStack Query.
+
+### Features
+
+- Server-side pagination, sorting, and filtering
+- URL-driven filter state
+- Reusable advanced data table
+- Role-based access control
+- Transaction creation and editing
+- Validated status transitions
+- Optimistic concurrency control
+- Transaction history timeline
+- CSV import and export
+- Duplicate CSV import detection
+- Internationalization and RTL support
+- Dark and light themes
+
+### Architecture
+
+- Feature-based architecture
+- Repository pattern
+- Zod runtime validation
+- Server-side authorization
+- Integer-based monetary representation
+- Targeted query cache invalidation
+
+### Testing
+
+- Unit testing with Vitest
+- Repository integration tests
+- End-to-end testing with Playwright
+
+### Demo Limitations
+
+Finora uses synthetic financial data and an in-memory
+repository. Changes and transaction history may reset
+when the server restarts.
+
+It is a portfolio demonstration and is not intended
+to process real financial transactions.

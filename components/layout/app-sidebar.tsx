@@ -14,6 +14,7 @@ interface AppSidebarProps {
 
 export function AppSidebar({ collapsed, role }: AppSidebarProps) {
   const t = useTranslations("Sidebar");
+
   return (
     <aside
       className={cn(
@@ -27,7 +28,6 @@ export function AppSidebar({ collapsed, role }: AppSidebarProps) {
       <div className="flex h-16 shrink-0 items-center border-b border-sidebar-border px-3">
         <Link
           href="/dashboard"
-          aria-label={t("brandLabel")}
           className={cn(
             "flex w-full items-center gap-3 rounded-md",
             "focus-visible:ring-2 focus-visible:ring-sidebar-ring",
@@ -35,15 +35,23 @@ export function AppSidebar({ collapsed, role }: AppSidebarProps) {
             collapsed ? "justify-center" : "justify-center lg:justify-start",
           )}
         >
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-xl font-bold text-sidebar-primary-foreground">
+          <div
+            aria-hidden="true"
+            className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-xl font-bold text-sidebar-primary-foreground"
+          >
             f.
           </div>
 
-          {!collapsed && (
-            <span className="hidden text-2xl font-semibold tracking-tight text-sidebar-accent-foreground lg:block">
-              finora.
-            </span>
-          )}
+          <span
+            className={cn(
+              "text-2xl font-semibold tracking-tight text-sidebar-accent-foreground",
+              collapsed ? "sr-only" : "sr-only lg:not-sr-only lg:block",
+            )}
+          >
+            finora.
+          </span>
+
+          <span className="sr-only">{t("brandLabel")}</span>
         </Link>
       </div>
 
@@ -55,7 +63,7 @@ export function AppSidebar({ collapsed, role }: AppSidebarProps) {
         <footer className="hidden shrink-0 border-t border-sidebar-border px-6 py-4 lg:block">
           <p className="text-xs text-sidebar-foreground/60">{t("workspace")}</p>
 
-          <p className="mt-1 text-[10px] text-sidebar-foreground/50">
+          <p className="mt-1 text-[10px] text-sidebar-foreground/75">
             {t("version", { version: "0.1.0" })}
           </p>
         </footer>

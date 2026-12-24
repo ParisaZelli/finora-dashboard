@@ -1,31 +1,48 @@
-import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { getTranslations } from "next-intl/server";
+import { Skeleton } from "@/components/ui/skeleton";
 
-import { PageHeader } from "@/components/shared/page-header";
-import { ModulePlaceholder } from "@/components/shared/module-placeholder";
+import { TransactionsView } from "@/features/transactions/components/transactions-view";
+
+import { apiPermissionError, requirePageUser } from "@/lib/auth/guards";
 import { PERMISSIONS } from "@/lib/auth/permissions";
-import { requirePageUser } from "@/lib/auth/guards";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Pages.transactions");
+import { getAllTransactions } from "@/server/repositories/transaction.repository";
 
-  return {
-    title: t("title"),
-    description: t("description"),
-  };
-}
-
-export default async function TransactionsPage() {
+async function AuthorizedTransactions() {
   await requirePageUser(PERMISSIONS.TRANSACTION_VIEW);
 
-  const t = await getTranslations("Pages.transactions");
+  const [createAccessError, editAccessError, exportAccessError, importAccessError] =
+    await Promise.all([
+      apiPermissionError(PERMISSIONS.TRANSACTION_CREATE),
+      apiPermissionError(PERMISSIONS.TRANSACTION_EDIT),
+      apiPermissionError(PERMISSIONS.TRANSACTION_EXPORT),
+      apiPermissionError(PERMISSIONS.TRANSACTION_IMPORT),
+    ]);
+
+  const transactions = getAllTransactions();
+
+  const filterOptions = {
+    accountIds: Array.from(new Set(transactions.map((item) => item.accountId))).sort(),
+
+    categoryIds: Array.from(new Set(transactions.map((item) => item.categoryId))).sort(),
+  };
 
   return (
-    <div className="space-y-6">
-      <PageHeader title={t("title")} description={t("description")} />
+    <TransactionsView
+      filterOptions={filterOptions}
+      canCreate={!createAccessError}
+      canEdit={!editAccessError}
+      canExport={!exportAccessError}
+      canImport={!importAccessError}
+    />
+  );
+}
 
-      <ModulePlaceholder title={t("module")} />
-    </div>
+export default function TransactionsPage() {
+  return (
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+      <AuthorizedTransactions />
+    </Suspense>
   );
 }
